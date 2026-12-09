@@ -324,7 +324,7 @@ function crearTextosTraje(puntos) {
   });
   // Línea central del saco
   c.strokeStyle = 'rgba(40,22,14,0.45)'; c.lineWidth = 3;
-  const [l1, l2] = uv(0.02, -1.0), [l3, l4] = uv(0.06, -2.4);
+  const [l1, l2] = uv(0.02, -1.0), [l3, l4] = uv(0.04, -1.76);
   c.beginPath(); c.moveTo(l1, l2); c.lineTo(l3, l4); c.stroke();
 
   const mapa = new THREE.CanvasTexture(lienzo);
@@ -337,13 +337,14 @@ function crearTextosTraje(puntos) {
 function crearCuerpo() {
   const cuerpo = new THREE.Group();
 
-  // Perfil del torso (hombros redondeados) girado alrededor del eje Y
+  // Perfil del saco (hombros redondeados, cerrado en la cadera) girado alrededor del eje Y
   const curva = new THREE.SplineCurve([
     new THREE.Vector2(0.0, 0.62), new THREE.Vector2(0.32, 0.62), new THREE.Vector2(0.62, 0.56),
-    new THREE.Vector2(1.0, 0.42), new THREE.Vector2(1.27, 0.14), new THREE.Vector2(1.38, -0.3),
-    new THREE.Vector2(1.4, -1.0), new THREE.Vector2(1.38, -2.8),
+    new THREE.Vector2(1.0, 0.42), new THREE.Vector2(1.27, 0.14), new THREE.Vector2(1.37, -0.3),
+    new THREE.Vector2(1.38, -0.95), new THREE.Vector2(1.33, -1.48), new THREE.Vector2(1.15, -1.74),
+    new THREE.Vector2(0.65, -1.83), new THREE.Vector2(0.0, -1.85),
   ]);
-  const puntos = curva.getSpacedPoints(90);
+  const puntos = curva.getSpacedPoints(110);
   const { mapa, mapaRelieve } = crearTextosTraje(puntos);
   const tela = mat('#ffffff', { map: mapa, bumpMap: mapaRelieve, bumpScale: 1.6, roughness: 0.78 });
 
@@ -353,16 +354,59 @@ function crearCuerpo() {
   torso.castShadow = torso.receiveShadow = true;
   cuerpo.add(torso);
 
-  // Brazos
+  // Brazos articulados: hombro -> codo -> mano
   const telaBrazo = mat(COLORES.cafe, { roughness: 0.78 });
+  const piel = mat(COLORES.piel, { roughness: 0.68 });
+  const camisaPuno = mat(COLORES.beige, { roughness: 0.75 });
+  const brazos = [];
   [-1, 1].forEach((lado) => {
-    const brazo = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 2.2, 12, 24), telaBrazo);
-    brazo.position.set(1.38 * lado, -1.25, -0.05);
-    brazo.rotation.z = 0.07 * lado;
-    brazo.scale.z = 0.85;
-    brazo.castShadow = brazo.receiveShadow = true;
-    cuerpo.add(brazo);
+    const hombro = new THREE.Group();
+    hombro.position.set(1.3 * lado, 0.02, -0.04);
+    hombro.rotation.z = 0.1 * lado;
+    const superior = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.8, 12, 24), telaBrazo);
+    superior.position.y = -0.52;
+    superior.scale.z = 0.88;
+    const codo = new THREE.Group();
+    codo.position.y = -1.0;
+    const antebrazo = new THREE.Mesh(new THREE.CapsuleGeometry(0.29, 0.72, 12, 24), telaBrazo);
+    antebrazo.position.y = -0.42;
+    antebrazo.scale.z = 0.88;
+    const puno = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.235, 0.12, 24), camisaPuno);
+    puno.position.y = -0.98;
+    const mano = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 16), piel);
+    mano.scale.set(0.82, 1.1, 0.66);
+    mano.position.y = -1.2;
+    const pulgar = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.14, 6, 10), piel);
+    pulgar.position.set(-0.13 * lado, -1.14, 0.12);
+    pulgar.rotation.z = 0.5 * lado;
+    [superior, antebrazo, puno, mano, pulgar].forEach((m) => { m.castShadow = m.receiveShadow = true; });
+    codo.add(antebrazo, puno, mano, pulgar);
+    hombro.add(superior, codo);
+    cuerpo.add(hombro);
+    brazos.push({ hombro, codo, lado });
   });
+
+  // Piernas (pantalón del traje) y zapatos
+  const pantalon = mat('#7a5646', { roughness: 0.8 });
+  const cuero = mat('#2a1812', { roughness: 0.32, metalness: 0.1 });
+  const piernas = [];
+  [-1, 1].forEach((lado) => {
+    const cadera = new THREE.Group();
+    cadera.position.set(0.55 * lado, -1.55, 0);
+    const pierna = new THREE.Mesh(new THREE.CapsuleGeometry(0.43, 1.05, 12, 24), pantalon);
+    pierna.position.y = -0.85;
+    const zapato = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 20), cuero);
+    zapato.scale.set(0.86, 0.5, 1.3);
+    zapato.position.set(0.03 * lado, -1.66, 0.22);
+    const suela = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 24), mat('#140b08', { roughness: 0.9 }));
+    suela.scale.set(1, 1, 1.5);
+    suela.position.set(0.03 * lado, -1.86, 0.22);
+    [pierna, zapato, suela].forEach((m) => { m.castShadow = m.receiveShadow = true; });
+    cadera.add(pierna, zapato, suela);
+    cuerpo.add(cadera);
+    piernas.push({ cadera, lado });
+  });
+  cuerpo.userData = { brazos, piernas };
 
   // Cuello
   const cuello = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.27, 0.75, 32), mat(COLORES.piel, { roughness: 0.55 }));
@@ -410,5 +454,6 @@ export function crearPersonaje() {
   pivote.add(cabeza);
   grupo.add(pivote);
 
-  return { grupo, cuerpo, pivote, cabeza, ojos, parpados };
+  const { brazos, piernas } = cuerpo.userData;
+  return { grupo, cuerpo, pivote, cabeza, ojos, parpados, brazos, piernas };
 }
