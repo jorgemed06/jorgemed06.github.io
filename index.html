@@ -3,37 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tu Nombre | Portafolio</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 800px; margin: auto; padding: 2rem; line-height: 1.6; color: #222; }
-    h1 { margin-bottom: 0; }
-    .proyecto { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
-    a { color: #0066cc; }
-  </style>
+  <title>Jorge Medina | Desarrollador de Software</title>
+  <meta name="description" content="Portafolio de Jorge Medina, estudiante de Ingeniería en Ciencias Computacionales y desarrollador de software.">
+  <meta name="theme-color" content="#0B2E74">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+
+  <link rel="preload" href="fuentes/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/estilos.css">
+
+  <!-- Three.js guardado en el proyecto (no depende de internet) -->
+  <script type="importmap">
+    { "imports": { "three": "./js/vendor/three.module.min.js" } }
+  </script>
 </head>
 <body>
-  <header>
-    <h1>Tu Nombre</h1>
-    <p>Estudiante de Ingeniería en Sistemas · Desarrollador web</p>
+
+  <!-- ===== Barra de navegación ===== -->
+  <header class="barra">
+    <a href="#inicio" class="logo" aria-label="Inicio">JM</a>
+    <a href="mailto:jorgeluchomedina06@gmail.com" class="correo">jorgeluchomedina06@gmail.com</a>
+    <nav class="menu">
+      <a href="#sobre-mi">Sobre mí</a>
+      <a href="#proyectos">Proyectos</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
   </header>
 
-  <section>
-    <h2>Sobre mí</h2>
-    <p>Escribe aquí una breve presentación: quién eres, qué te interesa y qué sabes hacer.</p>
-  </section>
+  <main>
+    <!-- ===== PORTADA ===== -->
+    <section class="portada" id="inicio">
+      <div class="resplandor" aria-hidden="true"></div>
+      <div class="puntos" aria-hidden="true"></div>
+      <canvas id="escena" aria-hidden="true"></canvas>
+      <div class="luz" aria-hidden="true"></div>
 
-  <section>
-    <h2>Proyectos</h2>
-    <div class="proyecto">
-      <h3>Proyecto 1</h3>
-      <p>Descripción breve y tecnologías usadas.</p>
-      <a href="#">Ver código</a>
-    </div>
-  </section>
+      <div class="texto texto-izq">
+        <p class="saludo">Hola, mi nombre es</p>
+        <h1 class="nombre">
+          <span class="iluminado">JORGE</span>
+          <span class="iluminado">MEDINA</span>
+        </h1>
+      </div>
 
-  <section>
-    <h2>Contacto</h2>
-    <p>Email: tucorreo@ejemplo.com · <a href="https://github.com/tu-usuario">GitHub</a> · <a href="#">LinkedIn</a></p>
-  </section>
+      <div class="texto texto-der">
+        <p class="saludo">Desarrollador de</p>
+        <p class="rol">
+          <span class="iluminado contorno">SOFTWARE</span>
+        </p>
+      </div>
+
+      <p class="estudios">Ingeniería en Ciencias Computacionales · UEES</p>
+      <a href="#sobre-mi" class="bajar" aria-label="Ir a la siguiente sección">
+        <span>Desliza</span><i></i>
+      </a>
+    </section>
+
+    <!-- Las siguientes secciones se construirán después -->
+    <section id="sobre-mi" class="pendiente"></section>
+    <section id="proyectos" class="pendiente"></section>
+    <section id="contacto" class="pendiente"></section>
+  </main>
+
+  <script type="module" src="js/portada.js"></script>
 </body>
 </html>
