@@ -132,13 +132,59 @@
       <button class="volver" type="button">← Volver a las puertas</button>
     </div>
   </section>
-  <section class="seccion" id="contacto" aria-hidden="true" aria-labelledby="t-contacto">
-    <div class="seccion-contenido">
-      <p class="seccion-numero">04</p>
-      <h2 id="t-contacto">Contacto</h2>
-      <p class="seccion-nota">Próximamente…</p>
-      <button class="volver" type="button">← Volver a las puertas</button>
+  <section class="seccion seccion-contacto" id="contacto" aria-hidden="true" aria-labelledby="t-contacto">
+    <div class="ct-bloque">
+      <!-- Mi avatar sosteniendo un cartel; los botones se colocan encima del cartel 3D -->
+      <div class="ct-animacion">
+        <canvas id="ct-escena" role="img" aria-label="Mi avatar sosteniendo un cartel con mis redes sociales"></canvas>
+        <nav class="ct-cartel" aria-label="Mis redes sociales">
+          <!-- CAMBIA: tu número con código de país, sin + ni espacios (ej. 593991234567) -->
+          <a class="ct-red ct-whatsapp" href="https://wa.me/593000000000" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.6c.2-.5.6-.6 1-.5l.8 1.8-.7.9c.6 1.2 1.6 2.2 2.8 2.8l.9-.7 1.8.8c.1.4 0 .8-.5 1-2.6 1-7-3.4-6.1-6.1z"/></svg><span>WhatsApp</span></a>
+          <!-- CAMBIA: tu usuario de Instagram -->
+          <a class="ct-red ct-instagram" href="https://www.instagram.com/TU_USUARIO/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/></svg><span>Instagram</span></a>
+          <!-- CAMBIA: tu usuario de TikTok -->
+          <a class="ct-red ct-tiktok" href="https://www.tiktok.com/@TU_USUARIO" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5v11a4 4 0 1 1-4-4"/><path d="M14 3.5c.6 2.7 2.4 4.3 5 4.5"/></svg><span>TikTok</span></a>
+          <!-- CAMBIA: tu perfil de LinkedIn -->
+          <a class="ct-red ct-linkedin" href="https://www.linkedin.com/in/TU_USUARIO/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5v6"/><circle cx="8" cy="7.5" r="0.6" fill="currentColor"/><path d="M12 16.5v-6"/><path d="M12 13c0-1.6 1-2.6 2.3-2.6S16.5 11.3 16.5 13v3.5"/></svg><span>LinkedIn</span></a>
+          <a class="ct-red ct-gmail" href="mailto:jorgeluchomedina06@gmail.com" aria-label="Gmail"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/></svg><span>Gmail</span></a>
+          <a class="ct-red ct-github" href="https://github.com/jorgemed06" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-3.5a3 3 0 0 0-.9-2.4c2.9-.3 5.9-1.4 5.9-6.4a5 5 0 0 0-1.4-3.5 4.6 4.6 0 0 0-.1-3.5s-1.1-.3-3.6 1.4a12.3 12.3 0 0 0-6.4 0C6 1.4 4.9 1.7 4.9 1.7a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 3.4 8.7c0 5 3 6.1 5.9 6.4a3 3 0 0 0-.9 2.4V21"/><path d="M9 18c-3 1-3.5-1.5-5-2"/></svg><span>GitHub</span></a>
+        </nav>
+      </div>
+
+      <div class="ct-zona-form revelar">
+        <p class="sm-etiqueta"><span class="punto"></span>04 · Contacto</p>
+        <h2 id="t-contacto">¿Tienes una idea? <em>Hablemos.</em></h2>
+        <p class="ct-intro">Escríbeme por cualquiera de mis redes o déjame un mensaje aquí abajo. Te responderé lo antes posible.</p>
+
+        <form class="ct-form" novalidate>
+          <div class="ct-fila">
+            <label class="ct-campo">
+              <span>Nombre</span>
+              <input type="text" name="nombre" autocomplete="name" required maxlength="80" placeholder="¿Cómo te llamas?">
+              <small>Escribe tu nombre.</small>
+            </label>
+            <label class="ct-campo">
+              <span>Correo</span>
+              <input type="email" name="correo" autocomplete="email" required maxlength="120" placeholder="tu@correo.com">
+              <small>Escribe un correo válido.</small>
+            </label>
+          </div>
+          <label class="ct-campo">
+            <span>Mensaje</span>
+            <textarea name="mensaje" rows="5" required maxlength="3000" placeholder="Cuéntame en qué puedo ayudarte…"></textarea>
+            <small>Escribe tu mensaje.</small>
+          </label>
+          <!-- Campo trampa para bots (no lo ven las personas) -->
+          <input type="text" name="_honey" class="ct-trampa" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit" class="ct-enviar"><span>Enviar mensaje</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>
+          </button>
+          <p class="ct-estado" role="status" aria-live="polite"></p>
+        </form>
+      </div>
     </div>
+
+    <button class="volver volver-flotante" type="button">← Volver a las puertas</button>
   </section>
 
   <!-- Destello de luz al cruzar una puerta -->
@@ -146,5 +192,6 @@
 
   <script type="module" src="js/portada.js"></script>
   <script type="module" src="js/sobre-mi.js"></script>
+  <script type="module" src="js/contacto.js"></script>
 </body>
 </html>

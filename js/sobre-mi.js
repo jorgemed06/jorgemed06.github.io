@@ -6,62 +6,11 @@
 import * as THREE from 'three';
 import { crearPersonaje, COLORES } from './personaje.js';
 import { crearComputadora } from './escritorio.js';
+import { mat, caja, texSombra, sombra, crearVista, iniciarSeccion } from './vista3d.js';
 
 const seccion = document.getElementById('sobre-mi');
 const reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const m = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...extra });
-
-function caja(w, h, d, material, x, y, z) {
-  const malla = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
-  malla.position.set(x, y, z);
-  return malla;
-}
-
-// Sombra suave (textura) para apoyar objetos en el piso o la mesa
-const texSombra = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const g = c.getContext('2d');
-  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(0,4,16,0.6)'); gr.addColorStop(1, 'rgba(0,4,16,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-  return new THREE.CanvasTexture(c);
-})();
-function sombra(w, d, x, y, z) {
-  const s = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: texSombra, transparent: true, depthWrite: false }));
-  s.rotation.x = -Math.PI / 2;
-  s.position.set(x, y, z);
-  return s;
-}
-
-// Cada animación tiene su propio canvas, escena y cámara
-function crearVista(lienzo, configurar) {
-  const renderizador = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true });
-  renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-  renderizador.outputColorSpace = THREE.SRGBColorSpace;
-  renderizador.toneMapping = THREE.ACESFilmicToneMapping;
-  renderizador.toneMappingExposure = 1.05;
-  const vista = {
-    lienzo, renderizador,
-    escena: new THREE.Scene(),
-    camara: new THREE.PerspectiveCamera(32, 1, 0.1, 100),
-    visible: false,
-    actualizar: () => {},
-    encuadrar: () => {},
-  };
-  configurar(vista);
-  const ajustar = () => {
-    const w = lienzo.clientWidth, h = lienzo.clientHeight;
-    if (!w || !h) return;
-    renderizador.setSize(w, h, false);
-    vista.camara.aspect = w / h;
-    vista.encuadrar(vista.camara.aspect);
-    vista.camara.updateProjectionMatrix();
-  };
-  new ResizeObserver(ajustar).observe(lienzo);
-  new IntersectionObserver(([e]) => { vista.visible = e.isIntersecting; }, { root: seccion }).observe(lienzo);
-  renderizador.compile(vista.escena, vista.camara); // shaders listos antes de mostrarse
-  return vista;
-}
+const m = mat;
 
 // ----------------------------------------------------------
 //  ESCENA 1: trabajando de espaldas
@@ -425,41 +374,9 @@ function escenaBebe(v) {
 }
 
 // ----------------------------------------------------------
-//  Arranque: se crean cuando hay tiempo libre o al abrir la sección
+//  Arranque
 // ----------------------------------------------------------
-const vistas = [];
-let iniciado = false;
-const reloj = new THREE.Timer();
-
-function iniciar() {
-  if (iniciado) return;
-  iniciado = true;
-  vistas.push(crearVista(document.getElementById('sm-trabajo'), escenaTrabajo));
-  vistas.push(crearVista(document.getElementById('sm-bebe'), escenaBebe));
-  requestAnimationFrame(bucle);
-}
-
-function bucle() {
-  requestAnimationFrame(bucle);
-  reloj.update();
-  if (!seccion.classList.contains('abierta')) return;
-  const dt = Math.min(reloj.getDelta(), 0.05), t = reloj.getElapsed();
-  vistas.forEach((v) => {
-    if (!v.visible) return;
-    v.actualizar(dt, t);
-    v.renderizador.render(v.escena, v.camara);
-  });
-}
-
-// Al abrir la sección: crear escenas (si faltan) y volver arriba
-new MutationObserver(() => {
-  if (seccion.classList.contains('abierta')) { iniciar(); seccion.scrollTop = 0; }
-}).observe(seccion, { attributes: true, attributeFilter: ['class'] });
-if (seccion.classList.contains('abierta')) iniciar();
-(window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(iniciar, { timeout: 8000 });
-
-// Textos que aparecen al hacer scroll
-const revelar = new IntersectionObserver((entradas) => {
-  entradas.forEach((e) => { if (e.isIntersecting) e.target.classList.add('visible'); });
-}, { root: seccion, threshold: 0.2 });
-seccion.querySelectorAll('.revelar').forEach((el) => revelar.observe(el));
+iniciarSeccion(seccion, () => [
+  crearVista(document.getElementById('sm-trabajo'), seccion, escenaTrabajo),
+  crearVista(document.getElementById('sm-bebe'), seccion, escenaBebe),
+]);
