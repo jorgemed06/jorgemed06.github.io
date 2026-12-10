@@ -1,6 +1,6 @@
 // ==========================================================
 //  PERSONAJE 3D DE JORGE (construido con figuras de Three.js)
-//  Cabeza, cara, pelo rizado y traje formal.
+//  Cabeza, cara, pelo rizado y ropa casual (camisa de lino).
 // ==========================================================
 import * as THREE from 'three';
 
@@ -243,9 +243,31 @@ function crearPelo() {
 }
 
 // ----------------------------------------------------------
-//  TRAJE (textura pintada a mano en un canvas)
+//  ROPA: camisa de lino café, pantalón beige y tenis blancos
 // ----------------------------------------------------------
-function crearTextosTraje(puntos) {
+
+// Tela de lino: hilos finos irregulares (se reutiliza en camisa y mangas)
+function lienzoLino(T = 512, base = COLORES.cafe) {
+  const c = document.createElement('canvas'); c.width = c.height = T;
+  const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, T, T);
+  const azar = aleatorio(11);
+  for (let y = 0; y < T; y += 2) { // hilos horizontales
+    g.fillStyle = azar() < 0.5 ? `rgba(255,240,225,${0.03 + azar() * 0.05})` : `rgba(40,20,10,${0.03 + azar() * 0.06})`;
+    g.fillRect(0, y, T, 1);
+  }
+  for (let x = 0; x < T; x += 2) { // hilos verticales
+    g.fillStyle = azar() < 0.5 ? `rgba(255,240,225,${0.02 + azar() * 0.04})` : `rgba(40,20,10,${0.02 + azar() * 0.05})`;
+    g.fillRect(x, 0, 1, T);
+  }
+  for (let i = 0; i < 700; i++) { // nudos típicos del lino
+    g.fillStyle = `rgba(255,235,215,${0.05 + azar() * 0.08})`;
+    g.fillRect(azar() * T, azar() * T, 4 + azar() * 14, 1.5);
+  }
+  return c;
+}
+
+function crearTexturaCamisa(puntos) {
   const T = 1024;
   const lienzo = document.createElement('canvas');
   const relieve = document.createElement('canvas');
@@ -274,166 +296,177 @@ function crearTextosTraje(puntos) {
     pts.forEach(([x, y], i) => { const [a, b] = uv(x, y); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); });
     ctx.closePath();
   };
+  const linea = (ctx, pts) => {
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => { const [a, b] = uv(x, y); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); });
+    ctx.stroke();
+  };
 
-  // Tela del saco
-  c.fillStyle = COLORES.cafe; c.fillRect(0, 0, T, T);
+  // Tela de lino
+  const lino = lienzoLino(512);
+  for (let x = 0; x < T; x += 512) for (let y = 0; y < T; y += 512) c.drawImage(lino, x, y);
   r.fillStyle = '#808080'; r.fillRect(0, 0, T, T);
-  const azar = aleatorio(7);
-  for (let i = 0; i < 9000; i++) { // textura de tela
-    c.fillStyle = azar() < 0.5 ? 'rgba(0,0,0,0.035)' : 'rgba(255,255,255,0.03)';
-    c.fillRect(azar() * T, azar() * T, 2, 2);
-  }
 
-  // Camisa (V del saco) y corbata
-  const V = [[-0.34, 0.55], [0.34, 0.55], [0.02, -1.0], [-0.02, -1.0]];
-  forma(c, V); c.fillStyle = COLORES.beige; c.fill();
-  forma(r, V); r.fillStyle = '#6a6a6a'; r.fill();
-  c.save(); forma(c, V); c.clip();
-  const corbata = [[-0.075, 0.55], [0.075, 0.55], [0.13, -0.55], [0, -0.72], [-0.13, -0.55]];
-  forma(c, corbata); c.fillStyle = COLORES.azul; c.fill();
-  // rayas diagonales de la corbata
-  c.strokeStyle = 'rgba(243,227,212,0.16)'; c.lineWidth = 3;
-  for (let y = 0.5; y > -0.7; y -= 0.12) {
-    const [a1, b1] = uv(-0.15, y), [a2, b2] = uv(0.15, y - 0.08);
-    c.beginPath(); c.moveTo(a1, b1); c.lineTo(a2, b2); c.stroke();
-  }
-  forma(r, corbata); r.fillStyle = '#909090'; r.fill();
-  c.restore();
+  // Cuello abierto (se ve la piel)
+  const escote = [[-0.2, 0.6], [0.2, 0.6], [0.015, 0.16], [-0.015, 0.16]];
+  forma(c, escote); c.fillStyle = COLORES.piel; c.fill();
+  forma(r, escote); r.fillStyle = '#606060'; r.fill();
 
-  // Solapas
-  [-1, 1].forEach((l) => {
-    const solapa = [
-      [0.34 * l, 0.56], [0.02 * l, -1.0], [0.36 * l, -0.12],
-      [0.6 * l, 0.2], [0.5 * l, 0.26], [0.58 * l, 0.56],
-    ];
-    forma(c, solapa); c.fillStyle = '#86604f'; c.fill();
-    c.strokeStyle = 'rgba(40,22,14,0.55)'; c.lineWidth = 4; c.stroke();
-    forma(r, solapa); r.fillStyle = '#b5b5b5'; r.fill();
-    r.strokeStyle = '#303030'; r.lineWidth = 6; r.stroke();
+  // Tapeta de botones
+  c.strokeStyle = 'rgba(45,24,14,0.5)'; c.lineWidth = 3;
+  r.strokeStyle = '#b8b8b8'; r.lineWidth = 5;
+  [-0.075, 0.075].forEach((x) => { linea(c, [[x * 0.4, 0.17], [x, -0.1], [x, -1.5]]); linea(r, [[x * 0.4, 0.17], [x, -0.1], [x, -1.5]]); });
+  [-0.12, -0.52, -0.92, -1.3].forEach((y) => {
+    const [a, b] = uv(0, y);
+    c.beginPath(); c.arc(a, b, 8, 0, Math.PI * 2); c.fillStyle = '#e9d6c2'; c.fill();
+    c.fillStyle = 'rgba(80,50,35,0.7)';
+    c.fillRect(a - 3, b - 1, 2, 2); c.fillRect(a + 1, b - 1, 2, 2);
+    r.beginPath(); r.arc(a, b, 8, 0, Math.PI * 2); r.fillStyle = '#e0e0e0'; r.fill();
   });
 
-  // Bolsillo con pañuelo azul y botones
-  forma(c, [[0.62, -0.36], [0.95, -0.36], [0.95, -0.4], [0.62, -0.4]]);
-  c.fillStyle = 'rgba(40,22,14,0.5)'; c.fill();
-  forma(c, [[0.66, -0.36], [0.74, -0.26], [0.8, -0.33], [0.86, -0.24], [0.9, -0.36]]);
-  c.fillStyle = COLORES.azul; c.fill();
-  [-1.15, -1.55].forEach((y) => {
-    const [a, b] = uv(0.03, y);
-    c.beginPath(); c.arc(a, b, 9, 0, Math.PI * 2); c.fillStyle = '#3a2219'; c.fill();
-    r.beginPath(); r.arc(a, b, 9, 0, Math.PI * 2); r.fillStyle = '#d0d0d0'; r.fill();
-  });
-  // Línea central del saco
-  c.strokeStyle = 'rgba(40,22,14,0.45)'; c.lineWidth = 3;
-  const [l1, l2] = uv(0.02, -1.0), [l3, l4] = uv(0.04, -1.76);
-  c.beginPath(); c.moveTo(l1, l2); c.lineTo(l3, l4); c.stroke();
+  // Bolsillo en el pecho
+  const bolsillo = [[0.3, -0.08], [0.62, -0.08], [0.62, -0.5], [0.46, -0.56], [0.3, -0.5]];
+  c.save(); forma(c, bolsillo); c.clip();
+  c.fillStyle = 'rgba(40,20,10,0.08)'; c.fillRect(0, 0, T, T); c.restore();
+  c.setLineDash([5, 4]); c.strokeStyle = 'rgba(243,227,212,0.45)'; c.lineWidth = 2;
+  forma(c, bolsillo); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = 'rgba(40,20,10,0.45)'; c.lineWidth = 3; linea(c, [[0.3, -0.12], [0.62, -0.12]]);
+  forma(r, bolsillo); r.strokeStyle = '#b0b0b0'; r.lineWidth = 6; r.stroke();
+
+  // Arrugas naturales del lino (sobre todo en la cintura)
+  const azar = aleatorio(31);
+  for (let i = 0; i < 26; i++) {
+    const x = (azar() - 0.5) * 1.7, y = -0.95 - azar() * 0.5;
+    const pts = [[x, y], [x + (azar() - 0.5) * 0.18, y - 0.18 - azar() * 0.2]];
+    c.strokeStyle = `rgba(40,20,10,${0.12 + azar() * 0.12})`; c.lineWidth = 2 + azar() * 3; linea(c, pts);
+    c.strokeStyle = 'rgba(255,235,215,0.08)'; c.lineWidth = 2; linea(c, pts.map(([a, b]) => [a + 0.02, b]));
+    r.strokeStyle = '#a0a0a0'; r.lineWidth = 5; linea(r, pts);
+  }
+  for (let i = 0; i < 10; i++) { // pliegues junto a los brazos
+    const lado = i % 2 ? 1 : -1, y = 0.1 - azar() * 0.6;
+    linea(c, [[lado * 0.7, y], [lado * 0.5, y - 0.12]]);
+  }
 
   const mapa = new THREE.CanvasTexture(lienzo);
   mapa.colorSpace = THREE.SRGBColorSpace;
   mapa.anisotropy = 8;
-  const mapaRelieve = new THREE.CanvasTexture(relieve);
-  return { mapa, mapaRelieve };
+  return { mapa, mapaRelieve: new THREE.CanvasTexture(relieve) };
 }
 
 function crearCuerpo() {
   const cuerpo = new THREE.Group();
 
-  // Perfil del saco (hombros redondeados, cerrado en la cadera) girado alrededor del eje Y
+  // Perfil de la camisa (más delgado) girado alrededor del eje Y
   const curva = new THREE.SplineCurve([
-    new THREE.Vector2(0.0, 0.62), new THREE.Vector2(0.32, 0.62), new THREE.Vector2(0.62, 0.56),
-    new THREE.Vector2(1.0, 0.42), new THREE.Vector2(1.27, 0.14), new THREE.Vector2(1.37, -0.3),
-    new THREE.Vector2(1.38, -0.95), new THREE.Vector2(1.33, -1.48), new THREE.Vector2(1.15, -1.74),
-    new THREE.Vector2(0.65, -1.83), new THREE.Vector2(0.0, -1.85),
+    new THREE.Vector2(0.0, 0.62), new THREE.Vector2(0.28, 0.62), new THREE.Vector2(0.5, 0.57),
+    new THREE.Vector2(0.76, 0.45), new THREE.Vector2(0.93, 0.22), new THREE.Vector2(0.98, -0.2),
+    new THREE.Vector2(0.96, -0.85), new THREE.Vector2(0.92, -1.3), new THREE.Vector2(0.87, -1.5),
+    new THREE.Vector2(0.5, -1.6), new THREE.Vector2(0.0, -1.62),
   ]);
   const puntos = curva.getSpacedPoints(110);
-  const { mapa, mapaRelieve } = crearTextosTraje(puntos);
-  const tela = mat('#ffffff', { map: mapa, bumpMap: mapaRelieve, bumpScale: 1.6, roughness: 0.78 });
-
-  // Three.js necesita el perfil de abajo hacia arriba para que las caras miren hacia afuera
+  const { mapa, mapaRelieve } = crearTexturaCamisa(puntos);
+  const tela = mat('#ffffff', { map: mapa, bumpMap: mapaRelieve, bumpScale: 1.4, roughness: 0.92 });
   const torso = new THREE.Mesh(new THREE.LatheGeometry([...puntos].reverse(), 128, Math.PI, Math.PI * 2), tela);
-  torso.scale.z = 0.62;
+  torso.scale.z = 0.64;
   torso.castShadow = torso.receiveShadow = true;
   cuerpo.add(torso);
 
-  // Brazos articulados: hombro -> codo -> mano
-  const telaBrazo = mat(COLORES.cafe, { roughness: 0.78 });
+  // Mangas de lino remangadas + antebrazos
+  const texLino = new THREE.CanvasTexture(lienzoLino(256));
+  texLino.colorSpace = THREE.SRGBColorSpace;
+  texLino.wrapS = texLino.wrapT = THREE.RepeatWrapping;
+  const telaManga = mat('#ffffff', { map: texLino, roughness: 0.92 });
   const piel = mat(COLORES.piel, { roughness: 0.68 });
-  const camisaPuno = mat(COLORES.beige, { roughness: 0.75 });
   const brazos = [];
   [-1, 1].forEach((lado) => {
     const hombro = new THREE.Group();
-    hombro.position.set(1.3 * lado, 0.02, -0.04);
-    hombro.rotation.z = 0.1 * lado;
-    const superior = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.8, 12, 24), telaBrazo);
-    superior.position.y = -0.52;
-    superior.scale.z = 0.88;
+    hombro.position.set(0.88 * lado, 0.06, -0.03);
+    hombro.rotation.z = 0.12 * lado;
+    const manga = new THREE.Mesh(new THREE.CapsuleGeometry(0.235, 0.72, 12, 24), telaManga);
+    manga.position.y = -0.48;
     const codo = new THREE.Group();
-    codo.position.y = -1.0;
-    const antebrazo = new THREE.Mesh(new THREE.CapsuleGeometry(0.29, 0.72, 12, 24), telaBrazo);
+    codo.position.y = -0.95;
+    const remango = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.075, 12, 28), telaManga);
+    remango.rotation.x = Math.PI / 2;
+    remango.position.y = 0.02;
+    const antebrazo = new THREE.Mesh(new THREE.CapsuleGeometry(0.175, 0.62, 10, 20), piel);
     antebrazo.position.y = -0.42;
-    antebrazo.scale.z = 0.88;
-    const puno = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.235, 0.12, 24), camisaPuno);
-    puno.position.y = -0.98;
-    const mano = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 16), piel);
+    const mano = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), piel);
     mano.scale.set(0.82, 1.1, 0.66);
-    mano.position.y = -1.2;
-    const pulgar = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.14, 6, 10), piel);
-    pulgar.position.set(-0.13 * lado, -1.14, 0.12);
+    mano.position.y = -0.98;
+    const pulgar = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.12, 6, 10), piel);
+    pulgar.position.set(-0.11 * lado, -0.93, 0.1);
     pulgar.rotation.z = 0.5 * lado;
-    [superior, antebrazo, puno, mano, pulgar].forEach((m) => { m.castShadow = m.receiveShadow = true; });
-    codo.add(antebrazo, puno, mano, pulgar);
-    hombro.add(superior, codo);
+    [manga, remango, antebrazo, mano, pulgar].forEach((m) => { m.castShadow = m.receiveShadow = true; });
+    codo.add(remango, antebrazo, mano, pulgar);
+    hombro.add(manga, codo);
     cuerpo.add(hombro);
     brazos.push({ hombro, codo, lado });
   });
 
-  // Piernas (pantalón del traje) y zapatos
-  const pantalon = mat('#7a5646', { roughness: 0.8 });
-  const cuero = mat('#2a1812', { roughness: 0.32, metalness: 0.1 });
+  // Cadera con pantalón beige y cinturón café
+  const pantalon = mat(COLORES.beige, { roughness: 0.85 });
+  const cadera = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.8, 0.55, 40), pantalon);
+  cadera.position.y = -1.8;
+  cadera.scale.z = 0.66;
+  cadera.castShadow = cadera.receiveShadow = true;
+  cuerpo.add(cadera);
+  const cinturon = new THREE.Mesh(new THREE.CylinderGeometry(0.865, 0.865, 0.13, 40), mat('#4e3226', { roughness: 0.45 }));
+  cinturon.position.y = -1.58;
+  cinturon.scale.z = 0.67;
+  cuerpo.add(cinturon);
+  const hebilla = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 0.04), mat('#d9b48f', { metalness: 0.7, roughness: 0.3 }));
+  hebilla.position.set(0, -1.58, 0.585);
+  cuerpo.add(hebilla);
+
+  // Piernas y tenis blancos
+  const suelaMat = mat('#e4ded5', { roughness: 0.7 });
+  const tenisMat = mat('#fbfaf7', { roughness: 0.45 });
   const piernas = [];
   [-1, 1].forEach((lado) => {
-    const cadera = new THREE.Group();
-    cadera.position.set(0.55 * lado, -1.55, 0);
-    const pierna = new THREE.Mesh(new THREE.CapsuleGeometry(0.43, 1.05, 12, 24), pantalon);
-    pierna.position.y = -0.85;
-    const zapato = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 20), cuero);
-    zapato.scale.set(0.86, 0.5, 1.3);
-    zapato.position.set(0.03 * lado, -1.66, 0.22);
-    const suela = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 24), mat('#140b08', { roughness: 0.9 }));
-    suela.scale.set(1, 1, 1.5);
-    suela.position.set(0.03 * lado, -1.86, 0.22);
-    [pierna, zapato, suela].forEach((m) => { m.castShadow = m.receiveShadow = true; });
-    cadera.add(pierna, zapato, suela);
-    cuerpo.add(cadera);
-    piernas.push({ cadera, lado });
+    const articulacion = new THREE.Group();
+    articulacion.position.set(0.42 * lado, -1.76, 0);
+    const pierna = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 1.0, 12, 24), pantalon);
+    pierna.position.y = -0.86;
+    const basta = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.35, 0.12, 24), pantalon); // dobladillo
+    basta.position.y = -1.43;
+    const tenis = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 20), tenisMat);
+    tenis.scale.set(0.72, 0.44, 1.18);
+    tenis.position.set(0.02 * lado, -1.64, 0.2);
+    const suela = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.1, 24), suelaMat);
+    suela.scale.set(1, 1, 1.6);
+    suela.position.set(0.02 * lado, -1.84, 0.2);
+    const cordones = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.3), mat(COLORES.cafe, { roughness: 0.8 }));
+    cordones.position.set(0.02 * lado, -1.46, 0.34);
+    cordones.rotation.x = 0.35;
+    [pierna, basta, tenis, suela].forEach((m) => { m.castShadow = m.receiveShadow = true; });
+    articulacion.add(pierna, basta, tenis, suela, cordones);
+    cuerpo.add(articulacion);
+    piernas.push({ cadera: articulacion, lado });
   });
   cuerpo.userData = { brazos, piernas };
 
   // Cuello
-  const cuello = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.27, 0.75, 32), mat(COLORES.piel, { roughness: 0.55 }));
+  const cuello = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.27, 0.75, 32), mat(COLORES.piel, { roughness: 0.6 }));
   cuello.position.y = 0.88;
   cuello.castShadow = cuello.receiveShadow = true;
   cuerpo.add(cuello);
 
-  // Cuello de la camisa (abierto adelante) y nudo de la corbata
-  const camisa = mat(COLORES.beige, { roughness: 0.75, side: THREE.DoubleSide });
-  const cuelloCamisa = new THREE.Mesh(new THREE.CylinderGeometry(0.262, 0.3, 0.2, 40, 1, true, 0.5, Math.PI * 2 - 1.0), camisa);
-  cuelloCamisa.position.y = 0.66;
-  cuelloCamisa.castShadow = true;
-  cuerpo.add(cuelloCamisa);
-  [-1, 1].forEach((lado) => { // puntas del cuello de la camisa
-    const forma = new THREE.Shape();
-    forma.moveTo(0, 0); forma.lineTo(0.17 * lado, 0.02); forma.lineTo(0.05 * lado, -0.16); forma.closePath();
-    const punta = new THREE.Mesh(new THREE.ExtrudeGeometry(forma, { depth: 0.02, bevelEnabled: false }), camisa);
-    punta.position.set(0.035 * lado, 0.73, 0.27);
-    punta.rotation.x = -0.35;
+  // Cuello de la camisa: tira trasera abierta adelante + dos puntas caídas
+  const telaCuello = mat('#ffffff', { map: texLino, roughness: 0.92, side: THREE.DoubleSide });
+  const tira = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.31, 0.2, 40, 1, true, 0.75, Math.PI * 2 - 1.5), telaCuello);
+  tira.position.y = 0.68;
+  tira.castShadow = true;
+  cuerpo.add(tira);
+  [-1, 1].forEach((lado) => {
+    const f = new THREE.Shape();
+    f.moveTo(0, 0); f.lineTo(0.24 * lado, 0.03); f.lineTo(0.16 * lado, -0.26); f.closePath();
+    const punta = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 0.025, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01, bevelSegments: 2 }), telaCuello);
+    punta.position.set(0.17 * lado, 0.72, 0.2);
+    punta.rotation.set(-0.55, 0.45 * lado, 0);
     punta.castShadow = true;
     cuerpo.add(punta);
   });
-  const nudo = new THREE.Mesh(new THREE.SphereGeometry(0.085, 24, 16), mat(COLORES.azul, { roughness: 0.55 }));
-  nudo.scale.set(1, 1.15, 0.6);
-  nudo.position.set(0, 0.6, 0.3);
-  nudo.castShadow = true;
-  cuerpo.add(nudo);
 
   return cuerpo;
 }

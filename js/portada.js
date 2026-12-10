@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { crearPersonaje } from './personaje.js';
 import { crearPuerta, ANCHO, ALTO } from './puertas.js';
+import { crearEscritorio } from './escritorio.js';
 
 const SECCIONES = [
   { id: 'sobre-mi', nombre: 'Sobre mí' },
@@ -39,7 +40,8 @@ renderizador.shadowMap.enabled = !esTactil;
 renderizador.shadowMap.type = THREE.PCFShadowMap;
 
 const escena = new THREE.Scene();
-const camara = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+const camara = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
+escena.fog = new THREE.Fog('#0a2257', 45, 220); // las puertas lejanas se funden con el fondo
 
 // ---------- Personaje ----------
 const personaje = crearPersonaje();
@@ -85,6 +87,46 @@ const puertas = SECCIONES.map((s, i) => {
   p.boton = boton;
   return p;
 });
+
+// ---------- Escritorio con computadora antigua ----------
+const escritorio = crearEscritorio();
+escritorio.grupo.visible = false;
+escena.add(escritorio.grupo);
+const PISO = -3.47;
+
+// Sombras suaves en el piso (personaje y escritorio)
+const texSombra = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(0,4,16,0.55)'); gr.addColorStop(1, 'rgba(0,4,16,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+function crearSombra(w, d) {
+  const malla = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: texSombra, transparent: true, depthWrite: false, fog: false }));
+  malla.rotation.x = -Math.PI / 2;
+  escena.add(malla);
+  return malla;
+}
+const sombraPersonaje = crearSombra(3.2, 2.0);
+const sombraEscritorio = crearSombra(6.5, 3.4);
+
+// Burbuja de pensamiento (? y !) sobre la cabeza
+function texturaBurbuja(signo) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#F3E3D4'; g.beginPath(); g.arc(64, 58, 50, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.moveTo(44, 96); g.lineTo(34, 124); g.lineTo(66, 104); g.fill();
+  g.fillStyle = '#0B2E74'; g.font = '700 72px Syne, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(signo, 64, 62);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const burbuja = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, fog: false }));
+burbuja.visible = false;
+escena.add(burbuja);
+let texPregunta = null, texIdea = null;
 
 // ---------- Partículas de la estela al volar ----------
 const N_PART = 160;
@@ -144,6 +186,15 @@ function encuadrar(min, max, destino) {
   destino.mira.set(cx, cy, 0);
 }
 
+const camTemporal = new THREE.PerspectiveCamera();
+// Punto 3D a una profundidad z que se ve en la posición (x, y) de la pantalla (-1 a 1)
+function puntoEnPantalla(x, y, z, cam) {
+  const p = new THREE.Vector3(x, y, 0.5).unproject(cam);
+  const dir = p.sub(cam.position).normalize();
+  const t = (z - cam.position.z) / dir.z;
+  return cam.position.clone().addScaledVector(dir, t);
+}
+
 function distribuir() {
   ancho = fija.clientWidth;
   alto = fija.clientHeight;
@@ -152,18 +203,35 @@ function distribuir() {
   camara.updateProjectionMatrix();
   vertical = camara.aspect < 0.9;
 
+  // Encuadre de la vista de puertas (el personaje queda en primer plano)
   if (vertical) {
     camPortada.pos.set(0, 0.85, 15); camPortada.mira.set(0, 0.85, 0);
-    // Celular: puertas en cuadrícula 2 x 2 sobre el personaje
-    puertas.forEach((p, i) => p.base.set(i % 2 ? 2.05 : -2.05, i < 2 ? 12.1 : 3.4, -0.8));
-    encuadrar(new THREE.Vector2(-4.4, -4.6), new THREE.Vector2(4.4, 22.2), camPuertas);
+    encuadrar(new THREE.Vector2(-4.6, -4.6), new THREE.Vector2(4.6, 12.5), camPuertas);
   } else {
     camPortada.pos.set(0, 0.75, 8.2); camPortada.mira.set(0, 0.85, 0);
-    // Computadora: personaje abajo a la izquierda, 4 puertas en fila arriba a la derecha
-    const sep = ANCHO + 1.75;
-    puertas.forEach((p, i) => p.base.set(6.4 + i * sep, 1.6, -0.8));
-    encuadrar(new THREE.Vector2(-3.4, -4.6), new THREE.Vector2(6.4 + 3 * sep + 3.1, ALTO + 4.2), camPuertas);
+    encuadrar(new THREE.Vector2(-3.6, -4.6), new THREE.Vector2(19, 7.5), camPuertas);
   }
+  camTemporal.copy(camara);
+  camTemporal.position.copy(camPuertas.pos);
+  camTemporal.lookAt(camPuertas.mira);
+  camTemporal.updateMatrixWorld();
+
+  // Puertas al fondo: se calcula la profundidad para que midan lo que queremos en pantalla
+  const tan = Math.tan(THREE.MathUtils.degToRad(camara.fov / 2));
+  const altoPantalla = vertical ? 0.28 : 0.44;            // alto de cada puerta (en unidades de pantalla, 2 = todo)
+  const zPuertas = camPuertas.pos.z - (ALTO + 0.4) / (altoPantalla * tan);
+  const lugares = vertical
+    ? [[-0.42, 0.5], [0.42, 0.5], [-0.42, 0.08], [0.42, 0.08]]
+    : [[-0.08, 0.02], [0.19, 0.02], [0.46, 0.02], [0.73, 0.02]];
+  puertas.forEach((p, i) => p.base.copy(puntoEnPantalla(lugares[i][0], lugares[i][1], zPuertas, camTemporal)));
+
+  // Escritorio en el piso, a la derecha del personaje
+  const pe = vertical ? puntoEnPantalla(0.62, -0.7, -9, camTemporal) : puntoEnPantalla(0.08, -0.75, -2.5, camTemporal);
+  escritorio.grupo.position.set(pe.x, PISO, pe.z);
+  escritorio.grupo.rotation.y = vertical ? -0.5 : -0.28;
+  sombraEscritorio.position.set(pe.x, PISO + 0.01, pe.z);
+  sombraEscritorio.rotation.z = escritorio.grupo.rotation.y;
+
   if (estado === 'libre') personaje.grupo.position.set(0, 0, 0);
 }
 new ResizeObserver(distribuir).observe(fija);
@@ -191,9 +259,9 @@ fija.addEventListener('pointerdown', moverPuntero);
 fija.addEventListener('pointerleave', () => { punteroDentro = false; });
 
 // ---------- Estados del personaje ----------
-// libre -> volando -> abriendo -> entrando -> seccion
+// libre -> vuelta (se pierde) -> perdido (mira a los lados) -> volando -> abriendo -> entrando -> seccion
 let estado = 'libre', pendiente = null;
-const viaje = { puerta: null, t: 0, desde: new THREE.Vector3(), control: new THREE.Vector3(), hasta: new THREE.Vector3(), duracion: 1.6 };
+const viaje = { puerta: null, t: 0, ruta: null, desde: new THREE.Vector3(), control: new THREE.Vector3(), hasta: new THREE.Vector3(), duracion: 1.6 };
 const pose = { yaw: 0, pitch: 0, brazoDer: 0, brazoIzq: 0, codoDer: 0, codoIzq: 0, piernaDer: 0, piernaIzq: 0, cabeza: 0, escala: 1 };
 const meta = { ...pose };
 
@@ -211,16 +279,34 @@ function irA(id) {
 }
 
 function volar(puerta) {
-  estado = 'volando';
+  estado = 'vuelta';
+  texPregunta ??= texturaBurbuja('?');
+  texIdea ??= texturaBurbuja('!');
+  burbuja.material.map = texPregunta; burbuja.material.needsUpdate = true;
   document.body.classList.add('bloqueado');
   puertas.forEach((p) => { p.hover = p === puerta; });
   orbe.classList.remove('grande');
   viaje.puerta = puerta;
   viaje.t = 0;
+  // Ruta de "perdido": despega, da un rizo en el aire y se queda flotando
+  const w = vertical ? 0.42 : 1;
+  const P = (x, y, z) => new THREE.Vector3(x * w, y, z);
+  viaje.ruta = new THREE.CatmullRomCurve3([
+    personaje.grupo.position.clone(),
+    P(0.8, 2.0, 1.4), P(3.6, 3.9, 2.8), P(6.4, 2.2, 3.6),
+    P(5.0, -0.1, 4.2), P(2.4, 1.0, 4.0), P(3.0, 2.6, 3.4),
+  ], false, 'centripetal');
+  viaje.duracion = 2.6;
+}
+
+function irHaciaLaPuerta() {
+  const puerta = viaje.puerta;
+  estado = 'volando';
+  viaje.t = 0;
   viaje.desde.copy(personaje.grupo.position);
   viaje.hasta.set(puerta.base.x, puerta.base.y + 3.47, puerta.base.z + 1.15);
-  viaje.control.lerpVectors(viaje.desde, viaje.hasta, 0.5).add(new THREE.Vector3(0, vertical ? 1 : 4.5, 3));
-  viaje.duracion = 1.1 + viaje.desde.distanceTo(viaje.hasta) * 0.05;
+  viaje.control.lerpVectors(viaje.desde, viaje.hasta, 0.5).add(new THREE.Vector3(0, vertical ? 2 : 6, 2));
+  viaje.duracion = 1.6 + Math.min(40, viaje.desde.distanceTo(viaje.hasta)) * 0.025;
 }
 
 const bezier = (a, c, b, t, out) => out.set(0, 0, 0)
@@ -233,12 +319,8 @@ function actualizarViaje(dt, t) {
   const puerta = viaje.puerta;
   viaje.t += dt;
 
-  if (estado === 'volando') {
-    const u = limitar(viaje.t / viaje.duracion);
-    const k = entradaSalida(u);
-    bezier(viaje.desde, viaje.control, viaje.hasta, k, g.position);
-    const vel = bezierDerivada(viaje.desde, viaje.control, viaje.hasta, k, new THREE.Vector3());
-    const fuerza = Math.sin(Math.PI * u);
+  // Pose de superhéroe orientada según la dirección del vuelo
+  const poseVuelo = (vel, fuerza) => {
     if (Math.hypot(vel.x, vel.z) > 0.5) meta.yaw = Math.atan2(vel.x, vel.z);
     meta.pitch = Math.min(1.25, Math.acos(limitar(vel.y / (vel.length() || 1), -1, 1))) * fuerza * 0.9;
     meta.brazoDer = -2.75 * fuerza; meta.codoDer = 0.15;
@@ -247,6 +329,39 @@ function actualizarViaje(dt, t) {
     meta.cabeza = -0.55 * fuerza;
     g.position.y += Math.sin(t * 9) * 0.06 * fuerza;
     emitir(personaje.cuerpo.localToWorld(new THREE.Vector3(0, -2.8, -0.2)), 3);
+  };
+
+  if (estado === 'vuelta') {
+    // Despega y da un rizo, como si no supiera a dónde ir
+    const u = limitar(viaje.t / viaje.duracion);
+    const k = entradaSalida(u);
+    g.position.copy(viaje.ruta.getPointAt(k));
+    const vel = viaje.ruta.getTangentAt(Math.min(k, 0.999));
+    poseVuelo(vel, Math.min(1, Math.sin(Math.PI * u) * 1.6));
+    if (u >= 1) { estado = 'perdido'; viaje.t = 0; viaje.desde.copy(g.position); }
+  } else if (estado === 'perdido') {
+    // Flota mirando a los lados, se rasca la cabeza... y de pronto ¡la encuentra!
+    const u = viaje.t;
+    g.position.copy(viaje.desde);
+    g.position.y += Math.sin(t * 2.6) * 0.15;
+    const encontro = u > 1.45;
+    Object.assign(meta, {
+      yaw: encontro ? Math.atan2(viaje.puerta.base.x - g.position.x, viaje.puerta.base.z - g.position.z) : Math.sin(u * 3.2) * 0.85,
+      pitch: 0, brazoIzq: 0.15, codoIzq: 0, piernaDer: 0.15, piernaIzq: -0.1,
+      brazoDer: encontro ? -2.9 : -2.5, codoDer: encontro ? 0 : 2.1, cabeza: encontro ? -0.2 : 0.1,
+    });
+    burbuja.visible = true;
+    if (encontro && burbuja.material.map !== texIdea) { burbuja.material.map = texIdea; burbuja.material.needsUpdate = true; }
+    const pop = rebote(limitar(u / 0.35)) * (encontro ? 1 + Math.max(0, 0.3 - (u - 1.45)) : 1);
+    const cabezaMundo = personaje.cabeza.getWorldPosition(new THREE.Vector3());
+    burbuja.position.copy(cabezaMundo).add(new THREE.Vector3(1.0, 1.2, 0.5));
+    burbuja.scale.setScalar(1.3 * pop);
+    if (u > 1.9) { burbuja.visible = false; irHaciaLaPuerta(); }
+  } else if (estado === 'volando') {
+    const u = limitar(viaje.t / viaje.duracion);
+    const k = entradaSalida(u);
+    bezier(viaje.desde, viaje.control, viaje.hasta, k, g.position);
+    poseVuelo(bezierDerivada(viaje.desde, viaje.control, viaje.hasta, k, new THREE.Vector3()), Math.sin(Math.PI * u));
     if (u >= 1) { estado = 'abriendo'; viaje.t = 0; }
   } else if (estado === 'abriendo') {
     // Se da la vuelta hacia la puerta y la puerta se abre
@@ -273,6 +388,7 @@ function reiniciarPersonaje() {
   Object.assign(meta, { yaw: 0, pitch: 0, brazoDer: 0, brazoIzq: 0, codoDer: 0, codoIzq: 0, piernaDer: 0, piernaIzq: 0, cabeza: 0, escala: 1 });
   Object.assign(pose, meta);
   puertas.forEach((p) => { p.apertura = 0; p.hover = false; p.brillo = 0; });
+  burbuja.visible = false;
 }
 
 function abrirSeccion(id) {
@@ -397,7 +513,7 @@ function animar() {
   personaje.cabeza.getWorldPosition(centroCabeza);
   tmp.copy(luz).sub(centroCabeza);
   const libre = estado === 'libre';
-  const giroDeseado = libre ? limitar(Math.atan2(tmp.x, tmp.z), -0.8, 0.8) : 0;
+  const giroDeseado = libre ? limitar(Math.atan2(tmp.x, tmp.z), -0.8, 0.8) : estado === 'perdido' && viaje.t < 1.45 ? Math.sin(viaje.t * 4.5) * 0.6 : 0;
   const inclDeseada = libre ? limitar(-Math.atan2(tmp.y, Math.hypot(tmp.x, tmp.z)), -0.42, 0.38) : pose.cabeza;
   const suave = 1 - Math.exp(-dt * 5);
   giro += (giroDeseado - giro) * suave;
@@ -423,15 +539,16 @@ function animar() {
 
   // 4) Puertas: aparecen una tras otra al final del scroll
   puertas.forEach((p, i) => {
-    const a = limitar((progreso - 0.55 - i * 0.07) / 0.28);
+    const a = limitar((progreso - 0.5 - i * 0.06) / 0.26); // la última termina antes del final del scroll
     p.grupo.visible = a > 0.001;
     p.grupo.position.copy(p.base);
     p.grupo.position.y += (1 - rebote(a)) * -3 + (reducirMovimiento ? 0 : Math.sin(t * 1.1 + i) * 0.06);
     p.grupo.scale.setScalar(0.5 + 0.5 * Math.min(1, rebote(a)));
     p.actualizar(dt);
     // Botón HTML encima de la puerta
-    const [x1, y1] = aPantalla(esquina.set(-ANCHO / 2 - 0.35, -0.2, 0).add(p.grupo.position));
-    const [x2, y2] = aPantalla(esquina.set(ANCHO / 2 + 0.35, ALTO + 0.4, 0).add(p.grupo.position));
+    p.grupo.updateMatrixWorld();
+    const [x1, y1] = aPantalla(p.grupo.localToWorld(esquina.set(-ANCHO / 2 - 0.35, -0.2, 0)));
+    const [x2, y2] = aPantalla(p.grupo.localToWorld(esquina.set(ANCHO / 2 + 0.35, ALTO + 0.4, 0)));
     const s = p.boton.style;
     s.transform = `translate3d(${x1.toFixed(1)}px, ${y2.toFixed(1)}px, 0)`;
     s.width = `${(x2 - x1).toFixed(1)}px`;
@@ -442,6 +559,15 @@ function animar() {
     p.boton.tabIndex = a < 0.95 ? -1 : 0;
   });
   actualizarParticulas(dt);
+  const ae = limitar((progreso - 0.45) / 0.3);
+  escritorio.grupo.visible = sombraEscritorio.visible = ae > 0.001;
+  escritorio.grupo.scale.setScalar(Math.max(0.001, rebote(ae)));
+  sombraEscritorio.material.opacity = ae;
+  if (ae > 0) escritorio.actualizar(dt, t);
+  const alturaVuelo = Math.max(0, g.position.y);
+  sombraPersonaje.position.set(g.position.x, PISO + 0.01, g.position.z);
+  sombraPersonaje.material.opacity = e * limitar(1 - alturaVuelo / 4) * (estado === 'entrando' || estado === 'abriendo' ? 0 : 1);
+  sombraPersonaje.visible = e > 0.05;
 
   renderizador.render(escena, camara);
 
