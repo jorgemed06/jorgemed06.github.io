@@ -65,12 +65,12 @@ export function crearPuerta() {
   [-1, 1].forEach((lado) => {
     const poste = new THREE.Mesh(lateral, marcoMat);
     poste.position.set(lado * (ANCHO / 2 + g / 2), (ALTO + g) / 2, 0);
-    poste.castShadow = poste.receiveShadow = true;
+    poste.receiveShadow = true;
     grupo.add(poste);
   });
   const dintel = new THREE.Mesh(new THREE.BoxGeometry(ANCHO + g * 2 + 0.3, g + 0.06, 0.62), marcoMat);
   dintel.position.set(0, ALTO + g / 2, 0);
-  dintel.castShadow = dintel.receiveShadow = true;
+  dintel.receiveShadow = true;
   grupo.add(dintel);
 
   // Plataforma flotante
@@ -107,7 +107,7 @@ export function crearPuerta() {
   const hojaMat = new THREE.MeshStandardMaterial({ map: hoja.mapa, bumpMap: hoja.relieve, bumpScale: 2, roughness: 0.5 });
   const panel = new THREE.Mesh(new THREE.BoxGeometry(ANCHO - 0.07, ALTO - 0.05, 0.14), hojaMat);
   panel.position.set(ANCHO / 2, ALTO / 2, 0);
-  panel.castShadow = panel.receiveShadow = true;
+  panel.receiveShadow = true;
   bisagra.add(panel);
   const pomo = new THREE.Mesh(
     new THREE.SphereGeometry(0.13, 24, 16),

@@ -32,12 +32,16 @@ const rebote = (t) => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) +
 
 // ---------- Renderizador, escena y cámara ----------
 const renderizador = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true });
-renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+// Resolución adaptable: empieza en 1.5 como máximo y baja sola si la compu no da abasto
+const RESOLUCION_MAX = Math.min(window.devicePixelRatio, 1.5);
+let resolucion = RESOLUCION_MAX;
+renderizador.setPixelRatio(resolucion);
 renderizador.outputColorSpace = THREE.SRGBColorSpace;
 renderizador.toneMapping = THREE.ACESFilmicToneMapping;
 renderizador.toneMappingExposure = 1.05;
 renderizador.shadowMap.enabled = !esTactil;
 renderizador.shadowMap.type = THREE.PCFShadowMap;
+renderizador.shadowMap.autoUpdate = false; // las sombras se recalculan solo cuando hace falta
 
 const escena = new THREE.Scene();
 const camara = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
@@ -70,7 +74,6 @@ escena.add(relleno);
 const puertas = SECCIONES.map((s, i) => {
   const p = crearPuerta();
   p.id = s.id;
-  p.grupo.visible = false;
   escena.add(p.grupo);
   const boton = document.createElement('button');
   boton.className = 'puerta-boton';
@@ -90,7 +93,6 @@ const puertas = SECCIONES.map((s, i) => {
 
 // ---------- Escritorio con computadora antigua ----------
 const escritorio = crearEscritorio();
-escritorio.grupo.visible = false;
 escena.add(escritorio.grupo);
 const PISO = -3.47;
 
@@ -160,11 +162,16 @@ function emitir(pos, n) {
     velPart[i].set((Math.random() - 0.5) * 0.8, (Math.random() - 0.5) * 0.8 - 0.4, (Math.random() - 0.5) * 0.8);
     vidaPart[i] = 1;
   }
+  particulasVivas = N_PART;
 }
+let particulasVivas = 0;
 function actualizarParticulas(dt) {
+  if (particulasVivas <= 0) return;
+  particulasVivas = 0;
   for (let i = 0; i < N_PART; i++) {
     if (vidaPart[i] <= 0) { colPart.set([0, 0, 0, 0], i * 4); continue; }
     vidaPart[i] = Math.max(0, vidaPart[i] - dt * 1.3);
+    particulasVivas++;
     posPart[i * 3] += velPart[i].x * dt; posPart[i * 3 + 1] += velPart[i].y * dt; posPart[i * 3 + 2] += velPart[i].z * dt;
     const v = vidaPart[i] * vidaPart[i];
     colPart.set([colorPart.r, colorPart.g, colorPart.b, v], i * 4);
@@ -174,7 +181,7 @@ function actualizarParticulas(dt) {
 }
 
 // ---------- Distribución y encuadres según la pantalla ----------
-let ancho = 1, alto = 1, vertical = false;
+let ancho = 1, alto = 1, vertical = false, rectPortada = { left: 0, top: 0, width: 1, height: 1 };
 const camPortada = { pos: new THREE.Vector3(), mira: new THREE.Vector3() };
 const camPuertas = { pos: new THREE.Vector3(), mira: new THREE.Vector3() };
 
@@ -196,12 +203,14 @@ function puntoEnPantalla(x, y, z, cam) {
 }
 
 function distribuir() {
+  maxScrollCache = Math.max(1, escenario.offsetHeight - innerHeight);
   ancho = fija.clientWidth;
   alto = fija.clientHeight;
   renderizador.setSize(ancho, alto, false);
   camara.aspect = ancho / alto;
   camara.updateProjectionMatrix();
   vertical = camara.aspect < 0.9;
+  rectPortada = fija.getBoundingClientRect();
 
   // Encuadre de la vista de puertas (el personaje queda en primer plano)
   if (vertical) {
@@ -237,7 +246,8 @@ function distribuir() {
 new ResizeObserver(distribuir).observe(fija);
 
 // ---------- Scroll ----------
-const maxScroll = () => escenario.offsetHeight - innerHeight;
+let maxScrollCache = 1;
+const maxScroll = () => maxScrollCache;
 const progresoScroll = () => { const m = maxScroll(); return m > 0 ? limitar(scrollY / m) : 0; };
 let progreso = progresoScroll();
 
@@ -249,7 +259,7 @@ const objetivo = new THREE.Vector3(1.5, 2, 2.6);
 const luz = new THREE.Vector3(3, 3.5, 2.6);
 let ultimoMovimiento = -Infinity, punteroDentro = false;
 function moverPuntero(e) {
-  const r = fija.getBoundingClientRect();
+  const r = rectPortada;
   puntero.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ultimoMovimiento = performance.now();
   punteroDentro = true;
@@ -448,6 +458,9 @@ const centroCabeza = new THREE.Vector3();
 const proyectada = new THREE.Vector3();
 const esquina = new THREE.Vector3();
 let giro = 0, inclinacion = 0, proximoParpadeo = 2.5, parpadeo = 0, atenuar = 1;
+let cuadro = 0, textosVisibles = true, ultimaLuz = [0, 0];
+const resplandor = document.querySelector('.resplandor');
+const puntos = document.querySelector('.puntos');
 
 function aPantalla(v) {
   proyectada.copy(v).project(camara);
@@ -460,6 +473,11 @@ function animar() {
   const dt = Math.min(reloj.getDelta(), 0.05);
   const t = reloj.getElapsed();
   if (estado === 'seccion') return; // la sección tapa la escena: no dibujamos
+  ajustarResolucion(reloj.getDelta() || dt);
+  cuadro++;
+
+  // Lecturas del DOM al inicio del cuadro (evita recalcular el diseño varias veces)
+  const rectsTexto = textosVisibles ? textosIluminados.map((el) => el.getBoundingClientRect()) : null;
 
   // 1) Progreso del scroll (suavizado)
   progreso += (progresoScroll() - progreso) * (1 - Math.exp(-dt * 7));
@@ -473,10 +491,11 @@ function animar() {
 
   // Textos de la portada se desvanecen hacia los lados
   const salida = limitar(progreso / 0.3);
-  capaPortada.style.opacity = (1 - suavizar(salida)).toFixed(3);
-  capaPortada.style.setProperty('--salida', `${(salida * 140).toFixed(1)}px`);
-  capaPortada.style.visibility = salida >= 1 ? 'hidden' : 'visible';
-  pista.style.opacity = limitar((progreso - 0.88) / 0.1).toFixed(3);
+  textosVisibles = salida < 1;
+  ponerEstilo(capaPortada, 'opacity', (1 - suavizar(salida)).toFixed(3));
+  ponerEstilo(capaPortada, '--salida', `${(salida * 140).toFixed(0)}px`);
+  ponerEstilo(capaPortada, 'visibility', salida >= 1 ? 'hidden' : 'visible');
+  ponerEstilo(pista, 'opacity', limitar((progreso - 0.88) / 0.1).toFixed(2));
 
   // Luces: más luz general en la vista de puertas
   hemisferio.intensity = 0.55 + e * 0.4;
@@ -540,27 +559,27 @@ function animar() {
   // 4) Puertas: aparecen una tras otra al final del scroll
   puertas.forEach((p, i) => {
     const a = limitar((progreso - 0.5 - i * 0.06) / 0.26); // la última termina antes del final del scroll
-    p.grupo.visible = a > 0.001;
     p.grupo.position.copy(p.base);
     p.grupo.position.y += (1 - rebote(a)) * -3 + (reducirMovimiento ? 0 : Math.sin(t * 1.1 + i) * 0.06);
-    p.grupo.scale.setScalar(0.5 + 0.5 * Math.min(1, rebote(a)));
+    p.grupo.scale.setScalar(a > 0.001 ? 0.5 + 0.5 * Math.min(1, rebote(a)) : 0.0001);
     p.actualizar(dt);
     // Botón HTML encima de la puerta
     p.grupo.updateMatrixWorld();
     const [x1, y1] = aPantalla(p.grupo.localToWorld(esquina.set(-ANCHO / 2 - 0.35, -0.2, 0)));
     const [x2, y2] = aPantalla(p.grupo.localToWorld(esquina.set(ANCHO / 2 + 0.35, ALTO + 0.4, 0)));
-    const s = p.boton.style;
-    s.transform = `translate3d(${x1.toFixed(1)}px, ${y2.toFixed(1)}px, 0)`;
-    s.width = `${(x2 - x1).toFixed(1)}px`;
-    s.height = `${(y1 - y2).toFixed(1)}px`;
-    s.opacity = a.toFixed(3);
+    if (a > 0.001 || p.boton.style.opacity !== '0') {
+      ponerEstilo(p.boton, 'transform', `translate3d(${x1.toFixed(0)}px, ${y2.toFixed(0)}px, 0)`);
+      ponerEstilo(p.boton, 'width', `${Math.round(x2 - x1)}px`);   // solo cambia si de verdad cambió
+      ponerEstilo(p.boton, 'height', `${Math.round(y1 - y2)}px`);
+      ponerEstilo(p.boton, 'opacity', a.toFixed(2));
+    }
     p.boton.classList.toggle('activa', p.brillo > 0.5);
     p.boton.disabled = a < 0.95 || estado !== 'libre';
     p.boton.tabIndex = a < 0.95 ? -1 : 0;
   });
   actualizarParticulas(dt);
   const ae = limitar((progreso - 0.45) / 0.3);
-  escritorio.grupo.visible = sombraEscritorio.visible = ae > 0.001;
+  sombraEscritorio.visible = ae > 0.001;
   escritorio.grupo.scale.setScalar(Math.max(0.001, rebote(ae)));
   sombraEscritorio.material.opacity = ae;
   if (ae > 0) escritorio.actualizar(dt, t);
@@ -569,21 +588,53 @@ function animar() {
   sombraPersonaje.material.opacity = e * limitar(1 - alturaVuelo / 4) * (estado === 'entrando' || estado === 'abriendo' ? 0 : 1);
   sombraPersonaje.visible = e > 0.05;
 
+  // Sombras: cada cuadro en la portada (se notan), cada 3 cuadros en la vista de puertas
+  if (renderizador.shadowMap.enabled && (e < 0.5 || estado !== 'libre' || cuadro % 3 === 0)) renderizador.shadowMap.needsUpdate = true;
   renderizador.render(escena, camara);
 
-  // 5) Orbe de luz, resplandor y letras iluminadas
+  // 5) Orbe, resplandor y puntos: se mueven con transform (no repintan toda la pantalla)
   const [px, py] = aPantalla(luz);
-  orbe.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`;
-  fija.style.setProperty('--lx', `${px}px`);
-  fija.style.setProperty('--ly', `${py}px`);
-  if (salida < 1) {
-    const base = fija.getBoundingClientRect();
-    textosIluminados.forEach((el) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--tx', `${px - (r.left - base.left)}px`);
-      el.style.setProperty('--ty', `${py - (r.top - base.top)}px`);
+  const mover = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+  orbe.style.transform = `${mover} translate(-50%, -50%)`;
+  resplandor.style.transform = `${mover} translate(-50%, -50%)`;
+  puntos.style.transform = `${mover} translate(-50%, -50%)`;
+  const ox = ((px - 320) % 28 + 28) % 28, oy = ((py - 320) % 28 + 28) % 28;
+  puntos.style.backgroundPosition = `${(-ox).toFixed(1)}px ${(-oy).toFixed(1)}px`; // la cuadrícula queda quieta
+  if (rectsTexto && (Math.abs(px - ultimaLuz[0]) > 0.5 || Math.abs(py - ultimaLuz[1]) > 0.5 || progreso < 0.999 && salida > 0)) {
+    ultimaLuz = [px, py];
+    textosIluminados.forEach((el, i) => {
+      const r = rectsTexto[i];
+      el.style.setProperty('--tx', `${(px - (r.left - rectPortada.left)).toFixed(0)}px`);
+      el.style.setProperty('--ty', `${(py - (r.top - rectPortada.top)).toFixed(0)}px`);
     });
   }
+}
+
+// Cambia un estilo solo si el valor es distinto (evita trabajo inútil del navegador)
+function ponerEstilo(el, prop, valor) {
+  const cache = el._estilos ??= {};
+  if (cache[prop] === valor) return;
+  cache[prop] = valor;
+  if (prop.startsWith('--')) el.style.setProperty(prop, valor); else el.style[prop] = valor;
+}
+
+// Si los cuadros tardan mucho, baja la resolución; si sobra potencia, la sube de nuevo
+let sumaTiempos = 0, nCuadros = 0, cuadrosBuenos = 0;
+function ajustarResolucion(dt) {
+  if (document.hidden || dt > 0.5) return;
+  sumaTiempos += dt; nCuadros++;
+  if (sumaTiempos < 1) return;
+  const promedio = sumaTiempos / nCuadros;
+  sumaTiempos = 0; nCuadros = 0;
+  if (promedio > 1 / 45 && resolucion > 0.75) {          // menos de ~45 fps
+    resolucion = Math.max(0.75, resolucion - 0.25);
+    cuadrosBuenos = 0;
+  } else if (promedio < 1 / 58 && resolucion < RESOLUCION_MAX && ++cuadrosBuenos > 4) {
+    resolucion = Math.min(RESOLUCION_MAX, resolucion + 0.25);
+    cuadrosBuenos = 0;
+  } else return;
+  renderizador.setPixelRatio(resolucion);
+  renderizador.setSize(ancho, alto, false);
 }
 
 // ---------- Inicio ----------
@@ -594,5 +645,38 @@ if (SECCIONES.some((s) => s.id === inicial)) {
   progreso = 1;
   abrirSeccion(inicial);
 }
-animar();
-fija.classList.add('lista');
+// Precalentar: con las puertas y el escritorio a tamaño real, compilar los shaders y
+// dibujar una vez fuera de pantalla. Así no hay tirones la primera vez que aparecen.
+async function precalentar() {
+  const objetos = [...puertas.map((p) => p.grupo), escritorio.grupo];
+  objetos.forEach((o) => o.scale.setScalar(1));
+  puertas.forEach((p) => p.grupo.position.copy(p.base));
+  burbuja.visible = true;
+  burbuja.material.map = texturaBurbuja('!'); // textura temporal solo para compilar
+  camTemporal.updateMatrixWorld();
+  try { await renderizador.compileAsync(escena, camTemporal); } catch { renderizador.compile(escena, camTemporal); }
+  const destino = new THREE.WebGLRenderTarget(64, 64);
+  renderizador.setRenderTarget(destino);
+  // dos pasadas: con la luz cerca del personaje y con la luz junto a las puertas
+  [new THREE.Vector3(1.5, 2, 2.6), puertas[1].base.clone().add(new THREE.Vector3(0, 3, 2))].forEach((pos) => {
+    luzCursor.position.copy(pos);
+    [camTemporal, camara].forEach((cam) => {
+      if (cam === camara) { camara.position.copy(camPuertas.pos); camara.lookAt(camPuertas.mira); }
+      renderizador.shadowMap.needsUpdate = true;
+      renderizador.render(escena, cam);
+    });
+  });
+  // También con el personaje volando cerca de la cámara (otra variante de sombra)
+  personaje.grupo.position.set(3, 3, 3.4);
+  renderizador.shadowMap.needsUpdate = true;
+  renderizador.render(escena, camara);
+  personaje.grupo.position.set(0, 0, 0);
+  renderizador.setRenderTarget(null);
+  destino.dispose();
+  burbuja.visible = false;
+}
+if (new URLSearchParams(location.search).has('debug')) window.__debug = { renderizador, escena };
+precalentar().finally(() => {
+  animar();
+  fija.classList.add('lista');
+});

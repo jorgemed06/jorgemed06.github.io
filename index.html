@@ -66,13 +66,55 @@
   </main>
 
   <!-- ===== SECCIONES (por ahora en blanco) ===== -->
-  <section class="seccion" id="sobre-mi" aria-hidden="true" aria-labelledby="t-sobre-mi">
-    <div class="seccion-contenido">
-      <p class="seccion-numero">01</p>
-      <h2 id="t-sobre-mi">Sobre mí</h2>
-      <p class="seccion-nota">Próximamente…</p>
-      <button class="volver" type="button">← Volver a las puertas</button>
+  <section class="seccion seccion-sobre-mi" id="sobre-mi" aria-hidden="true" aria-labelledby="t-sobre-mi">
+    <!-- Parte 1: animación a la izquierda, presentación a la derecha -->
+    <div class="sm-bloque sm-intro">
+      <div class="sm-animacion">
+        <canvas id="sm-trabajo" role="img" aria-label="Mi avatar de espaldas trabajando en la computadora, con mi foto en la pantalla"></canvas>
+      </div>
+      <div class="sm-texto revelar">
+        <p class="sm-etiqueta"><span class="punto"></span>01 · Sobre mí</p>
+        <h2 id="t-sobre-mi">Hola, soy <em>Jorge Medina.</em></h2>
+        <p class="sm-rol">Desarrollador de Software</p>
+        <p class="sm-mision">
+          <span class="sm-mision-titulo">Mi misión</span>
+          Crear software que resuelva problemas reales: soluciones simples de usar, bien construidas
+          y pensadas para las personas. Me motiva convertir ideas en herramientas que funcionan
+          y aprender algo nuevo en cada línea de código.
+        </p>
+      </div>
+      <p class="sm-desliza" aria-hidden="true">Desliza<i></i></p>
     </div>
+
+    <!-- Parte 2: historia personal a la izquierda, animación a la derecha -->
+    <div class="sm-bloque sm-historia">
+      <div class="sm-texto revelar">
+        <p class="sm-etiqueta"><span class="punto"></span>Mi historia</p>
+        <p>
+          Desde muy pequeño las computadoras me llamaron la atención. Quería tocar el teclado,
+          mover el mouse y descubrir qué pasaba detrás de la pantalla, aunque todavía no entendiera
+          ni la mitad de lo que veía.
+        </p>
+        <p>
+          Esa curiosidad se convirtió en vocación: hoy estudio
+          <strong class="resalta">Ingeniería en Ciencias Computacionales</strong> en la
+          <strong class="resalta">UEES</strong>, donde he trabajado con Python, PHP, Java, C++ y hasta Prolog,
+          construyendo desde aplicaciones web y móviles hasta simulaciones de sistemas operativos.
+        </p>
+        <p>
+          Me interesa el desarrollo de software en todas sus formas —web, backend, frontend, bases de datos
+          y sistemas— y disfruto especialmente el momento en que una idea se convierte en una solución que funciona.
+          Hablo <strong class="resalta">inglés avanzado</strong> y <strong class="resalta">francés intermedio</strong>,
+          y sigo aprendiendo todos los días.
+        </p>
+      </div>
+      <div class="sm-animacion sm-animacion-bebe revelar">
+        <canvas id="sm-bebe" role="img" aria-label="Mi avatar de bebé intentando usar una computadora antigua"></canvas>
+        <p class="sm-vertical">Desde pequeño, curioso por la tecnología</p>
+      </div>
+    </div>
+
+    <button class="volver volver-flotante" type="button">← Volver a las puertas</button>
   </section>
   <section class="seccion" id="proyectos" aria-hidden="true" aria-labelledby="t-proyectos">
     <div class="seccion-contenido">
@@ -103,5 +145,6 @@
   <div class="destello" aria-hidden="true"></div>
 
   <script type="module" src="js/portada.js"></script>
+  <script type="module" src="js/sobre-mi.js"></script>
 </body>
 </html>

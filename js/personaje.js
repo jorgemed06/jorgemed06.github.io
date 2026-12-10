@@ -219,8 +219,8 @@ function crearPelo() {
   });
 
   // Mezcla de esferas (volumen) y anillos (rizos)
-  const esferas = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), materialPelo, puntos.length);
-  const anillos = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.42, 10, 20), materialPelo, puntos.length);
+  const esferas = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 9), materialPelo, puntos.length);
+  const anillos = new THREE.InstancedMesh(new THREE.TorusGeometry(1, 0.42, 8, 14), materialPelo, puntos.length);
   esferas.castShadow = anillos.castShadow = true;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), pos = new THREE.Vector3();
   let nE = 0, nA = 0;
@@ -413,10 +413,12 @@ function crearCuerpo() {
   cuerpo.add(cadera);
   const cinturon = new THREE.Mesh(new THREE.CylinderGeometry(0.865, 0.865, 0.13, 40), mat('#4e3226', { roughness: 0.45 }));
   cinturon.position.y = -1.58;
+  cinturon.name = 'cinturon';
   cinturon.scale.z = 0.67;
   cuerpo.add(cinturon);
   const hebilla = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 0.04), mat('#d9b48f', { metalness: 0.7, roughness: 0.3 }));
   hebilla.position.set(0, -1.58, 0.585);
+  hebilla.name = 'hebilla';
   cuerpo.add(hebilla);
 
   // Piernas y tenis blancos
