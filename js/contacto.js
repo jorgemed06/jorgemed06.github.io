@@ -5,7 +5,7 @@
 // ==========================================================
 import * as THREE from 'three';
 import { crearPersonaje, COLORES } from './personaje.js';
-import { mat, caja, sombra, crearVista, iniciarSeccion } from './vista3d.js';
+import { mat, caja, sombra, crearVista, iniciarSeccion, alcanzar } from './vista3d.js';
 
 const CORREO = 'jorgeluchomedina06@gmail.com';
 const seccion = document.getElementById('contacto');
@@ -38,32 +38,6 @@ function texturaCartel() {
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return { textura: t, lienzo: c };
-}
-
-// ---------- Cinemática inversa de 2 huesos (hombro -> codo -> mano) ----------
-const LARGO_BRAZO = 0.95, LARGO_ANTEBRAZO = 0.98;
-const _m = new THREE.Matrix4(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3();
-function alcanzar(brazo, objetivoLocal, polo) {
-  // objetivoLocal: posición de la mano en el espacio del cuerpo
-  const hombro = brazo.hombro.position;
-  const haciaMano = objetivoLocal.clone().sub(hombro);
-  const d = Math.min(haciaMano.length(), LARGO_BRAZO + LARGO_ANTEBRAZO - 0.001);
-  const dir = haciaMano.normalize();
-  const a = LARGO_BRAZO, b = LARGO_ANTEBRAZO;
-  const alfa = Math.acos(THREE.MathUtils.clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
-  const gamma = Math.acos(THREE.MathUtils.clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1));
-  // dirección del brazo: se separa de la línea hombro-mano hacia el "polo" (donde apunta el codo)
-  const p = polo.clone().sub(dir.clone().multiplyScalar(polo.dot(dir))).normalize();
-  const brazoDir = dir.clone().multiplyScalar(Math.cos(alfa)).add(p.multiplyScalar(Math.sin(alfa)));
-  const codo = hombro.clone().add(brazoDir.clone().multiplyScalar(a));
-  const antebrazo = objetivoLocal.clone().sub(codo).normalize();
-  // base del hombro: -Y a lo largo del brazo, +Z hacia donde se dobla el antebrazo
-  _y.copy(brazoDir).negate();
-  _z.copy(antebrazo).sub(brazoDir.clone().multiplyScalar(antebrazo.dot(brazoDir))).normalize();
-  _x.crossVectors(_y, _z).normalize();
-  _m.makeBasis(_x, _y, _z);
-  brazo.hombro.quaternion.setFromRotationMatrix(_m);
-  brazo.codo.rotation.set(-(Math.PI - gamma), 0, 0);
 }
 
 function escenaCartel(v) {

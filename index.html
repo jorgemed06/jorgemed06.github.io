@@ -116,14 +116,134 @@
 
     <button class="volver volver-flotante" type="button">← Volver a las puertas</button>
   </section>
-  <section class="seccion" id="proyectos" aria-hidden="true" aria-labelledby="t-proyectos">
-    <div class="seccion-contenido">
-      <p class="seccion-numero">02</p>
-      <h2 id="t-proyectos">Proyectos</h2>
-      <p class="seccion-nota">Próximamente…</p>
-      <button class="volver" type="button">← Volver a las puertas</button>
+  <section class="seccion seccion-proyectos" id="proyectos" aria-hidden="true" aria-labelledby="t-proyectos">
+    <div class="pr-lluvia" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <canvas class="pr-lienzo" aria-hidden="true"></canvas>
+    <header class="pr-cabecera revelar">
+      <p class="sm-etiqueta"><span class="punto"></span>02 · Proyectos</p>
+      <h2 id="t-proyectos">Cosas que he <em>construido.</em></h2>
+      <p class="pr-intro">Cada proyecto tiene su propia terminal: escribe <code>help</code> para ver los comandos, <code>run</code> para simular una ejecución o <code>github</code> para ver el código.</p>
+    </header>
+    <div class="pr-lista">
+      <article class="proyecto" id="proyecto-servidor" aria-labelledby="t-pr-servidor">
+        <div class="pr-tarjeta revelar">
+          <figure class="pr-vista">
+            <img src="img/proyectos/servidor.svg" alt="Ilustración del simulador: clientes descargando y otros esperando en la cola" loading="lazy" width="800" height="440">
+          </figure>
+          <h3 id="t-pr-servidor"><span aria-hidden="true">›</span> Simulador de Servidor de Descargas</h3>
+          <p class="pr-desc">Proyecto de Sistemas Operativos: una plataforma que gestiona muchas solicitudes de descarga sobre un servidor con capacidad limitada, administrando las conexiones activas y el registro del tráfico generado.</p>
+          <ul class="pr-puntos">
+            <li>Cada cliente es un hilo que compite por un lugar en el servidor.</li>
+            <li>Comparamos escenarios con y sin sincronización para mostrar condiciones de carrera reales.</li>
+            <li>Cola de espera justa con <code>Lock</code> y <code>Event</code>: quien termina cede su lugar directamente al siguiente.</li>
+            <li>Versión básica y versión compleja, con varias "ventanillas" y conteo de los MB descargados.</li>
+            <li>Interfaz web propia con <code>http.server</code> para simular cada caso desde el navegador.</li>
+          </ul>
+          <ul class="pr-chips" aria-label="Tecnologías"><li>$ Python</li><li>$ threading</li><li>$ http.server</li><li>$ HTML/CSS/JS</li></ul>
+          <p class="pr-extra">En equipo con Anthony Martínez</p>
+        </div>
+        <div class="pr-derecha revelar">
+          <div class="terminal" data-proyecto="servidor" data-titulo="Simulador de Servidor de Descargas">
+            <div class="term-barra"><span class="term-puntos" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-titulo">proyecto@servidor-de-descargas</span></div>
+            <div class="term-salida" role="log" aria-live="polite" aria-label="Salida de la terminal"></div>
+            <form class="term-form" autocomplete="off">
+              <label class="term-prompt" for="term-servidor">$</label>
+              <input id="term-servidor" class="term-entrada" type="text" placeholder="Escriba el comando..." spellcheck="false" autocapitalize="off" aria-label="Escribe un comando para la terminal de Simulador de Servidor de Descargas">
+            </form>
+            <div class="term-sugerencias" aria-label="Comandos sugeridos"><button type="button" data-comando="help">help</button><button type="button" data-comando="run">run</button><button type="button" data-comando="github">github</button><button type="button" data-comando="live">live</button></div>
+          </div>
+          <div class="pr-escena" data-escena="equipo" role="img" aria-label="Mi avatar dirigiendo a un equipo de desarrolladores frente a una pizarra"></div>
+        </div>
+      </article>
+      <article class="proyecto" id="proyecto-laravel" aria-labelledby="t-pr-laravel">
+        <div class="pr-tarjeta revelar">
+          <figure class="pr-vista">
+            <img src="img/proyectos/laravel.svg" alt="Ilustración del panel: tabla de personas con sus intereses" loading="lazy" width="800" height="440">
+          </figure>
+          <h3 id="t-pr-laravel"><span aria-hidden="true">›</span> Gestión de Personas e Intereses</h3>
+          <p class="pr-desc">Aplicación web con inicio de sesión para administrar personas y sus intereses, con un panel de control y listado de usuarios.</p>
+          <ul class="pr-puntos">
+            <li>Registro e inicio de sesión de usuarios con Laravel Fortify.</li>
+            <li>CRUD de personas e intereses con controladores de recurso.</li>
+            <li>Relación muchos a muchos entre personas e intereses con Eloquent (<code>belongsToMany</code>).</li>
+            <li>Panel de control, listado de usuarios y vistas Blade con plantillas reutilizables.</li>
+            <li>Base de datos versionada con migraciones (SQLite).</li>
+          </ul>
+          <ul class="pr-chips" aria-label="Tecnologías"><li>$ PHP 8.2</li><li>$ Laravel 12</li><li>$ Fortify</li><li>$ Blade</li><li>$ SQLite</li></ul>
+        </div>
+        <div class="pr-derecha pr-derecha-sostiene revelar">
+          <div class="terminal" data-proyecto="laravel" data-titulo="Gestión de Personas e Intereses">
+            <div class="term-barra"><span class="term-puntos" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-titulo">proyecto@gestion-personas-laravel</span></div>
+            <div class="term-salida" role="log" aria-live="polite" aria-label="Salida de la terminal"></div>
+            <form class="term-form" autocomplete="off">
+              <label class="term-prompt" for="term-laravel">$</label>
+              <input id="term-laravel" class="term-entrada" type="text" placeholder="Escriba el comando..." spellcheck="false" autocapitalize="off" aria-label="Escribe un comando para la terminal de Gestión de Personas e Intereses">
+            </form>
+            <div class="term-sugerencias" aria-label="Comandos sugeridos"><button type="button" data-comando="help">help</button><button type="button" data-comando="run">run</button><button type="button" data-comando="github">github</button><button type="button" data-comando="stack">stack</button></div>
+          </div>
+          <div class="pr-escena" data-escena="sosteniendo" role="img" aria-label="Mi avatar sosteniendo la terminal sobre su cabeza"></div>
+        </div>
+      </article>
+      <article class="proyecto" id="proyecto-android" aria-labelledby="t-pr-android">
+        <div class="pr-tarjeta revelar">
+          <figure class="pr-vista">
+            <img src="img/proyectos/android.svg" alt="Ilustración de la app: formulario de registro y listado de personas" loading="lazy" width="800" height="440">
+          </figure>
+          <h3 id="t-pr-android"><span aria-hidden="true">›</span> Registro de Personas para Android</h3>
+          <p class="pr-desc">App móvil nativa para registrar personas y consultarlas sin conexión: toda la información se guarda en el propio teléfono.</p>
+          <ul class="pr-puntos">
+            <li>Formulario con nombre, apellido y cédula.</li>
+            <li>Guardar, buscar, actualizar y eliminar registros (CRUD completo).</li>
+            <li>Base de datos local SQLite con <code>SQLiteOpenHelper</code>.</li>
+            <li>Pantalla de listado con una tabla dinámica generada desde el código.</li>
+          </ul>
+          <ul class="pr-chips" aria-label="Tecnologías"><li>$ Java</li><li>$ Android Studio</li><li>$ SQLite</li><li>$ XML</li></ul>
+        </div>
+        <div class="pr-derecha revelar">
+          <div class="terminal" data-proyecto="android" data-titulo="Registro de Personas para Android">
+            <div class="term-barra"><span class="term-puntos" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-titulo">proyecto@registro-personas-android</span></div>
+            <div class="term-salida" role="log" aria-live="polite" aria-label="Salida de la terminal"></div>
+            <form class="term-form" autocomplete="off">
+              <label class="term-prompt" for="term-android">$</label>
+              <input id="term-android" class="term-entrada" type="text" placeholder="Escriba el comando..." spellcheck="false" autocapitalize="off" aria-label="Escribe un comando para la terminal de Registro de Personas para Android">
+            </form>
+            <div class="term-sugerencias" aria-label="Comandos sugeridos"><button type="button" data-comando="help">help</button><button type="button" data-comando="run">run</button><button type="button" data-comando="github">github</button><button type="button" data-comando="stack">stack</button></div>
+          </div>
+          <div class="pr-escena" data-escena="celular" role="img" aria-label="Mi avatar usando un celular gigante donde se guardan registros"></div>
+        </div>
+      </article>
+      <article class="proyecto" id="proyecto-prolog" aria-labelledby="t-pr-prolog">
+        <div class="pr-tarjeta revelar">
+          <figure class="pr-vista">
+            <img src="img/proyectos/prolog.svg" alt="Ilustración: código Prolog con personajes y misiones, y un mago pixelado frente a un slime" loading="lazy" width="800" height="440">
+          </figure>
+          <h3 id="t-pr-prolog"><span aria-hidden="true">›</span> Mundo RPG en Prolog</h3>
+          <p class="pr-desc">Base de conocimiento de un juego de rol escrita en programación lógica: personajes, misiones, inventarios y armas descritos como hechos y consultados con variables.</p>
+          <ul class="pr-puntos">
+            <li>Hechos para personajes (nivel y vida), misiones (dificultad y XP) e inventarios.</li>
+            <li>Estructuras compuestas como <code>arma(Nombre, Daño, Elemento)</code>.</li>
+            <li>Objetos requeridos por misión y consultas para razonar sobre ellos.</li>
+            <li>Trabajo organizado con ramas y pull requests en Git.</li>
+          </ul>
+          <ul class="pr-chips" aria-label="Tecnologías"><li>$ Prolog</li><li>$ Programación lógica</li><li>$ Git</li></ul>
+        </div>
+        <div class="pr-derecha revelar">
+          <div class="terminal" data-proyecto="prolog" data-titulo="Mundo RPG en Prolog">
+            <div class="term-barra"><span class="term-puntos" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-titulo">proyecto@mundo-rpg-prolog</span></div>
+            <div class="term-salida" role="log" aria-live="polite" aria-label="Salida de la terminal"></div>
+            <form class="term-form" autocomplete="off">
+              <label class="term-prompt" for="term-prolog">$</label>
+              <input id="term-prolog" class="term-entrada" type="text" placeholder="Escriba el comando..." spellcheck="false" autocapitalize="off" aria-label="Escribe un comando para la terminal de Mundo RPG en Prolog">
+            </form>
+            <div class="term-sugerencias" aria-label="Comandos sugeridos"><button type="button" data-comando="help">help</button><button type="button" data-comando="run">run</button><button type="button" data-comando="github">github</button><button type="button" data-comando="stack">stack</button></div>
+          </div>
+          <div class="pr-escena" data-escena="mago" role="img" aria-label="Mi avatar vestido de mago lanzando hechizos a un slime mientras aparecen consultas de Prolog"></div>
+        </div>
+      </article>
     </div>
+    <button class="volver volver-flotante" type="button">← Volver a las puertas</button>
   </section>
+
   <section class="seccion" id="conocimientos" aria-hidden="true" aria-labelledby="t-conocimientos">
     <div class="seccion-contenido">
       <p class="seccion-numero">03</p>
@@ -193,5 +313,6 @@
   <script type="module" src="js/portada.js"></script>
   <script type="module" src="js/sobre-mi.js"></script>
   <script type="module" src="js/contacto.js"></script>
+  <script type="module" src="js/proyectos.js"></script>
 </body>
 </html>
