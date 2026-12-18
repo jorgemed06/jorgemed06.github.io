@@ -120,3 +120,17 @@ export function alcanzar(brazo, objetivoLocal, polo) {
   brazo.codo.rotation.set(-(Math.PI - gamma), 0, 0);
 }
 
+
+// Cambia los colores de ropa, pelo y piel de un personaje (para crear otros personajes)
+export function vestir(p, { camisa, pantalon, pelo, piel }) {
+  p.grupo.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    const m = o.material;
+    const hex = m.color.getHexString();
+    if (camisa && m.map && hex === 'ffffff') { m.map = null; m.color.set(camisa); m.needsUpdate = true; }
+    else if (pantalon && hex === 'f3e3d4' && !m.map) m.color.set(pantalon);
+    else if (pelo && hex === '231610') m.color.set(pelo);
+    else if (piel && (hex === 'd9a07e')) m.color.set(piel);
+  });
+  return p;
+}

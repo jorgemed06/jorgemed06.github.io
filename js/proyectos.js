@@ -5,7 +5,7 @@
 // ==========================================================
 import * as THREE from 'three';
 import { crearPersonaje, COLORES } from './personaje.js';
-import { mat, caja, sombra, alcanzar } from './vista3d.js';
+import { mat, caja, sombra, alcanzar, vestir } from './vista3d.js';
 
 const seccion = document.getElementById('proyectos');
 const reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -223,19 +223,6 @@ seccion.querySelectorAll('.terminal').forEach(crearTerminal);
 // ==========================================================
 //  3) ESCENAS 3D (un solo canvas fijo; cada escena se dibuja en su recuadro)
 // ==========================================================
-function vestir(p, { camisa, pantalon, pelo, piel }) {
-  p.grupo.traverse((o) => {
-    if (!o.isMesh || !o.material) return;
-    const m = o.material;
-    const hex = m.color.getHexString();
-    if (camisa && m.map && hex === 'ffffff') { m.map = null; m.color.set(camisa); m.needsUpdate = true; }
-    else if (pantalon && hex === 'f3e3d4' && !m.map) m.color.set(pantalon);
-    else if (pelo && hex === '231610') m.color.set(pelo);
-    else if (piel && (hex === 'd9a07e')) m.color.set(piel);
-  });
-  return p;
-}
-
 function textoSprite(texto, { color = COLORES.azul, fondo = COLORES.beige, ancho = 512, alto = 96, fuente = '600 34px "Courier New", monospace' } = {}) {
   const c = document.createElement('canvas'); c.width = ancho; c.height = alto;
   const g = c.getContext('2d');

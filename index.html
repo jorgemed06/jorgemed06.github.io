@@ -244,13 +244,125 @@
     <button class="volver volver-flotante" type="button">← Volver a las puertas</button>
   </section>
 
-  <section class="seccion" id="conocimientos" aria-hidden="true" aria-labelledby="t-conocimientos">
-    <div class="seccion-contenido">
-      <p class="seccion-numero">03</p>
-      <h2 id="t-conocimientos">Conocimientos</h2>
-      <p class="seccion-nota">Próximamente…</p>
-      <button class="volver" type="button">← Volver a las puertas</button>
+  <section class="seccion seccion-conocimientos" id="conocimientos" aria-hidden="true" aria-labelledby="t-conocimientos">
+    <!-- Parte 1: mi avatar recibiendo clases y ganando las insignias -->
+    <div class="cn-bloque cn-clase">
+      <div class="cn-animacion">
+        <canvas id="cn-escena" role="img" aria-label="Mi avatar recibiendo clases de AWS Academy y obteniendo una insignia"></canvas>
+      </div>
+      <div class="cn-texto revelar">
+        <p class="sm-etiqueta"><span class="punto"></span>03 · Conocimientos</p>
+        <h2 id="t-conocimientos">Siempre <em>aprendiendo.</em></h2>
+        <p class="cn-intro">
+          Además de la universidad, me formo en computación en la nube con <strong>AWS Academy</strong>.
+          Cada curso que termino me deja una insignia verificable que respalda lo que sé hacer.
+        </p>
+        <div class="cn-estado" aria-hidden="true">
+          <span class="cn-estado-punto"></span>
+          <span class="cn-estado-texto">En clase · Data Engineering</span>
+          <span class="cn-progreso"><i></i></span>
+        </div>
+        <p class="cn-vitrina-titulo">Insignias obtenidas</p>
+        <div class="cn-vitrina">
+          <button class="cn-ranura" type="button" data-insignia="data" data-destino="insignia-data" aria-label="Ver insignia Data Engineering">
+            <span class="cn-hueco" aria-hidden="true"></span>
+            <img src="img/insignias/aws-data-engineering.png" alt="" width="96" height="96">
+            <span class="cn-ranura-nombre">Data Engineering</span>
+          </button>
+          <button class="cn-ranura" type="button" data-insignia="cloud" data-destino="insignia-cloud" aria-label="Ver insignia Cloud Architecting">
+            <span class="cn-hueco" aria-hidden="true"></span>
+            <img src="img/insignias/aws-cloud-architecting.png" alt="" width="96" height="96">
+            <span class="cn-ranura-nombre">Cloud Architecting</span>
+          </button>
+        </div>
+      </div>
+      <p class="sm-desliza" aria-hidden="true">Desliza<i></i></p>
     </div>
+
+    <!-- Parte 2: las insignias en detalle -->
+    <div class="cn-insignias">
+      <header class="cn-cabecera revelar">
+        <p class="sm-etiqueta"><span class="punto"></span>Mis insignias</p>
+        <h3 class="cn-titulo">Certificadas por <em>Amazon Web Services</em></h3>
+      </header>
+
+      <article class="cn-tarjeta revelar" id="insignia-cloud">
+        <div class="cn-medalla">
+          <img src="img/insignias/aws-cloud-architecting.png" alt="Insignia AWS Academy Graduate: Cloud Architecting" width="600" height="600" loading="lazy">
+          <span class="cn-brillo" aria-hidden="true"></span>
+        </div>
+        <div class="cn-info">
+          <p class="cn-emisor">AWS Academy Graduate · Training Badge</p>
+          <h4>Cloud Architecting</h4>
+          <ul class="cn-datos">
+            <li><strong>60</strong> horas</li>
+            <li>Emitida el <strong>14 dic 2026</strong></li>
+            <li>Amazon Web Services Training and Certification</li>
+          </ul>
+          <p class="cn-descripcion">
+            Diseño de infraestructura en la nube de AWS: cómo elegir y combinar sus servicios para construir
+            soluciones seguras, escalables y con alta disponibilidad, siguiendo buenas prácticas de arquitectura.
+          </p>
+          <ul class="cn-temas" aria-label="Temas del curso">
+            <li>Well-Architected Framework</li><li>Redes y VPC</li><li>Cómputo (EC2)</li>
+            <li>Almacenamiento (S3)</li><li>Bases de datos</li><li>Seguridad (IAM)</li><li>Alta disponibilidad</li>
+          </ul>
+          <a class="cn-verificar" href="https://www.credly.com/go/labBEsGD" target="_blank" rel="noopener noreferrer">
+            Verificar en Credly
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <article class="cn-tarjeta cn-tarjeta-invertida revelar" id="insignia-data">
+        <div class="cn-medalla">
+          <img src="img/insignias/aws-data-engineering.png" alt="Insignia AWS Academy Graduate: Data Engineering" width="600" height="600" loading="lazy">
+          <span class="cn-brillo" aria-hidden="true"></span>
+        </div>
+        <div class="cn-info">
+          <p class="cn-emisor">AWS Academy Graduate · Training Badge</p>
+          <h4>Data Engineering</h4>
+          <ul class="cn-datos">
+            <li><strong>40</strong> horas</li>
+            <li>Emitida el <strong>1 dic 2026</strong></li>
+            <li>Amazon Web Services Training and Certification</li>
+          </ul>
+          <p class="cn-descripcion">
+            Ingeniería de datos en AWS: cómo diseñar, construir y administrar pipelines que recogen, guardan
+            y transforman datos para que estén listos para el análisis.
+          </p>
+          <ul class="cn-temas" aria-label="Temas del curso">
+            <li>Pipelines de datos</li><li>Ingesta batch y streaming</li><li>Data lakes</li>
+            <li>Data warehouses</li><li>Procesamiento y ETL</li><li>Análisis de datos</li>
+          </ul>
+          <a class="cn-verificar" href="https://www.credly.com/go/ZZkTM2m7" target="_blank" rel="noopener noreferrer">
+            Verificar en Credly
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Parte 3: otras herramientas e idiomas -->
+      <div class="cn-extras revelar">
+        <div>
+          <p class="cn-extras-titulo">Tecnologías que he usado en mis proyectos</p>
+          <ul class="cn-chips">
+            <li>Python</li><li>Java</li><li>PHP · Laravel</li><li>JavaScript</li><li>HTML · CSS</li>
+            <li>SQL · SQLite</li><li>Android Studio</li><li>Prolog</li><li>Git · GitHub</li><li>Three.js</li>
+          </ul>
+        </div>
+        <div>
+          <p class="cn-extras-titulo">Idiomas</p>
+          <ul class="cn-idiomas">
+            <li><span>Español</span><em>Nativo</em><i style="--nivel:1"></i></li>
+            <li><span>Inglés</span><em>Avanzado</em><i style="--nivel:.85"></i></li>
+            <li><span>Francés</span><em>Intermedio</em><i style="--nivel:.55"></i></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <button class="volver volver-flotante" type="button">← Volver a las puertas</button>
   </section>
   <section class="seccion seccion-contacto" id="contacto" aria-hidden="true" aria-labelledby="t-contacto">
     <div class="ct-bloque">
@@ -314,5 +426,6 @@
   <script type="module" src="js/sobre-mi.js"></script>
   <script type="module" src="js/contacto.js"></script>
   <script type="module" src="js/proyectos.js"></script>
+  <script type="module" src="js/conocimientos.js"></script>
 </body>
 </html>
